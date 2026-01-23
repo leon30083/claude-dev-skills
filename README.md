@@ -102,7 +102,7 @@ say "创建一个新 skill"
 ---
 github_url: https://github.com/owner/repo
 github_hash: abc123def456
-version: 0.1.0
+version: 2.1.0
 created_at: 2026-01-23
 ---
 ```
@@ -242,10 +242,20 @@ MIT License - 详见 [LICENSE](./LICENSE)
 
 ---
 
-**版本**: 2.0.0
-**最后更新**: 2026-01-23
+**版本**: 2.1.0
+**最后更新**: 2026-01-24
 
 ## 更新日志
+
+### v2.1.0 (2026-01-24) - 里程碑版本 🎉
+- ✅ **重大更新**: 实现标准项目初始化流程
+- ✅ 新增 Phase 3: 知识库初始化 (memory-bank/)
+- ✅ 新增 Phase 4: 开发规范生成 (CLAUDE.md)
+- ✅ 项目类型自动检测 (支持 8 种类型)
+- ✅ 模板系统 (10 个可复用模板)
+- ✅ 分层初始化模式 (最小/标准/完整)
+- ✅ Vibe Coding 工作流集成
+- ✅ 仓库重命名: claude-dev-skells → project-init
 
 ### v2.0.0 (2026-01-23)
 - ✅ 新增 **github-to-skills** - GitHub 仓库自动化转换工厂
