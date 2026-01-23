@@ -44,7 +44,7 @@
 cd /path/to/your/project
 
 # 2. Clone Skills 仓库
-git clone https://github.com/leon30083/claude-dev-skills.git .claude/skills
+git clone https://github.com/leon30083/project-init.git .claude/skills
 
 # 3. 验证安装
 ls .claude/skills/project-init-boilerplate/SKILL.md
@@ -75,14 +75,14 @@ ls .claude/skills/skill-creator/SKILL.md
 #### Linux/macOS
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/leon30083/claude-dev-skills/main/install.sh | bash
+curl -sSL https://raw.githubusercontent.com/leon30083/project-init/main/install.sh | bash
 ```
 
 #### Windows (Git Bash)
 
 ```bash
 # 在 Git Bash 中执行
-curl -sSL https://raw.githubusercontent.com/leon30083/claude-dev-skills/main/install.sh | bash
+curl -sSL https://raw.githubusercontent.com/leon30083/project-init/main/install.sh | bash
 ```
 
 #### 脚本功能
@@ -98,7 +98,7 @@ curl -sSL https://raw.githubusercontent.com/leon30083/claude-dev-skills/main/ins
 
 #### 步骤
 
-1. 访问：https://github.com/leon30083/claude-dev-skills
+1. 访问：https://github.com/leon30083/project-init
 2. 点击 "Code" → "Download ZIP"
 3. 解压到项目的 `.claude/skills/` 目录
 4. 保持目录结构：
@@ -268,7 +268,7 @@ npx -y @context7/mcp-server-context7
 
 ```bash
 # 使用 GitHub 镜像（如可用）
-git clone https://mirror.ghproxy.com/https://github.com/leon30083/claude-dev-skills.git .claude/skills
+git clone https://mirror.ghproxy.com/https://github.com/leon30083/project-init.git .claude/skills
 ```
 
 ### Q5: Windows 上权限问题？
@@ -286,7 +286,7 @@ Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 
 ```bash
 # 只安装 project-init-boilerplate
-git clone --depth 1 --single-branch --branch main https://github.com/leon30083/claude-dev-skills.git temp-skills
+git clone --depth 1 --single-branch --branch main https://github.com/leon30083/project-init.git temp-skills
 mv temp-skills/project-init-boilerplate .claude/skills/
 rm -rf temp-skills
 ```
@@ -308,8 +308,8 @@ rm -rf temp-skills
 
 ## 需要帮助？
 
-- 提交 Issue：https://github.com/leon30083/claude-dev-skills/issues
-- 查看文档：https://github.com/leon30083/claude-dev-skills
+- 提交 Issue：https://github.com/leon30083/project-init/issues
+- 查看文档：https://github.com/leon30083/project-init
 
 ---
 

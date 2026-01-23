@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-REPO="https://github.com/leon30083/claude-dev-skills"
+REPO="https://github.com/leon30083/project-init"
 DEST_DIR=".claude/skills"
 
 echo "📦 安装 Claude Dev Skills..."

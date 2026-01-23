@@ -402,8 +402,8 @@ Project Initialization Progress:
 ## Related Resources
 
 - [Official Skills Best Practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices.md)
-- [skill-creator Skill](https://github.com/leon30083/claude-dev-skills/tree/main/skill-creator) - Interactive skill creation guide
-- [claude-dev-skills Repository](https://github.com/leon30083/claude-dev-skills) - Skills collection repository
+- [skill-creator Skill](https://github.com/leon30083/project-init/tree/main/skill-creator) - Interactive skill creation guide
+- [project-init Repository](https://github.com/leon30083/project-init) - Skills collection repository
 
 ---
 

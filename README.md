@@ -1,4 +1,4 @@
-# Claude Dev Skills
+# Project Init
 
 > AI 辅助开发 Skills 套装 - 快速初始化生产级项目
 
@@ -22,13 +22,13 @@
 
 ```bash
 # 在您的项目根目录执行
-git clone https://github.com/leon30083/claude-dev-skills.git .claude/skills
+git clone https://github.com/leon30083/project-init.git .claude/skills
 ```
 
 ### 方式二：安装脚本
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/leon30083/claude-dev-skills/main/install.sh | bash
+curl -sSL https://raw.githubusercontent.com/leon30083/project-init/main/install.sh | bash
 ```
 
 ## 使用示例
@@ -220,7 +220,7 @@ your-project/
 
 ### 发布版本
 
-稳定的发布版本（此仓库）：[claude-dev-skills](https://github.com/leon30083/claude-dev-skills)
+稳定的发布版本（此仓库）：[project-init](https://github.com/leon30083/project-init)
 
 ## 贡献
 

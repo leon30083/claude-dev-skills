@@ -128,7 +128,7 @@ Best practices for creating new Skills:
 
 ### Source Project
 
-[claude-dev-skills](https://github.com/leon30083/claude-dev-skills) - Skills collection repository.
+[project-init](https://github.com/leon30083/project-init) - Skills collection repository.
 
 [Original development](https://github.com/leon30083/Penguin-Magic) - The Penguin-Magic project where this Skill was originally developed and tested.
 
