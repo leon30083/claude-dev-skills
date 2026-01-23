@@ -612,3 +612,15 @@ Context: 用户刚安装了新 MCP
 **最后更新**: 2026-01-23
 **版本**: v2.0
 **仓库**: https://github.com/leon30083/claude-dev-skills
+
+## User-Learned Best Practices & Constraints
+
+### User Preferences
+
+- 前置条件检查非常重要，需要明确的验证方式和解决方案
+- 用户希望在初始化时就建立 Vibe Coding 工作流
+
+### Known Fixes
+
+- 所有示例中的敏感信息必须使用明显占位符（如 ghp_xxxxxxxxxxxxxxxxxxxx）
+- Windows 下诊断脚本需要使用 ASCII 符号替代 Unicode

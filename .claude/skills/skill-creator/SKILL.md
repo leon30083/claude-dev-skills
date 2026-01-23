@@ -341,3 +341,28 @@ After testing the skill, users may request improvements. Often this happens righ
 4. Implement changes and test again
 
 **Refinement filter:** Only add what solves observed problems. If best practices already cover it, don't duplicate.
+
+## User-Learned Best Practices & Constraints
+
+### User Preferences
+
+- 所有示例中的敏感信息必须使用明显占位符（如 ghp_xxxxxxxxxxxxxxxxxxxx）
+- Windows 兼容：检测 sys.platform，使用 ASCII 符号替代 Unicode
+
+### Known Fixes
+
+- 诊断检查模式：返回 Tuple[str, str, str]: (status, message, solution)
+- Windows 输出编码：使用 io.TextIOWrapper 包装 stdout
+
+### Custom Workflow Prompts
+
+避免的坑：
+- ❌ 使用真实 token 作为示例
+- ❌ 忘记考虑 Windows 编码问题
+- ❌ Git 提交后才发现敏感信息泄露
+
+推荐的最佳实践：
+- ✅ 示例代码使用明显的占位符
+- ✅ 跨平台脚本使用 ASCII 符号
+- ✅ 提交前检查 git status
+- ✅ 使用诊断脚本验证环境

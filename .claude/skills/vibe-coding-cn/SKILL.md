@@ -243,3 +243,24 @@ Canvas 方式：**代码 ⇄ 白板 ⇄ AI ⇄ 人类**
 **最后更新**: 2026-01-23
 **版本**: 0.1.0
 **仓库**: https://github.com/leon30083/vibe-coding-cn
+
+## User-Learned Best Practices & Constraints
+
+### User Preferences
+
+- 接口先行，实现后补
+- 文档即上下文，不是事后补
+- 方法论需要在项目开始时就建立，而不是事后补
+
+### Known Fixes
+
+- 创建 Memory Bank 目录结构：memory-bank/{prd,tech-stack,implementation-plan,progress,architecture}.md
+- 提供三种提示词模板：initial.md（初始）、implementation.md（实施）、debug.md（调试）
+
+### Custom Workflow Prompts
+
+项目初始化工作流：
+1. 创建 memory-bank/ 目录结构
+2. 使用 initial.md 模板开始对话
+3. 使用 implementation.md 执行计划
+4. 遇到问题使用 debug.md 模板

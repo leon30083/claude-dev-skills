@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 """
 项目初始化诊断脚本
 
@@ -13,6 +14,12 @@ import subprocess
 from pathlib import Path
 from typing import List, Tuple
 
+# Windows 兼容性：设置 UTF-8 编码
+if sys.platform == 'win32':
+    import io
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
+    sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8', errors='replace')
+
 
 class Colors:
     """终端颜色常量"""
@@ -23,18 +30,36 @@ class Colors:
     RESET = '\033[0m'
     BOLD = '\033[1m'
 
+    # Windows 兼容符号
+    OK = "[OK]"
+    FAIL = "[FAIL]"
+    WARN = "[WARN]"
+    ARROW = "->"
+
 
 def print_result(status: str, message: str, solution: str = None):
     """打印检查结果"""
-    if status == "✅":
+    # Windows 兼容：使用 ASCII 符号
+    if sys.platform == 'win32':
+        if status == "✅":
+            status = Colors.OK
+        elif status == "❌":
+            status = Colors.FAIL
+        elif status == "⚠️":
+            status = Colors.WARN
+        arrow = Colors.ARROW
+    else:
+        arrow = "➜"
+
+    if status == Colors.OK or status == "✅":
         print(f"{Colors.GREEN}{status} {message}{Colors.RESET}")
-    elif status == "❌":
+    elif status == Colors.FAIL or status == "❌":
         print(f"{Colors.RED}{status} {message}{Colors.RESET}")
-    elif status == "⚠️":
+    elif status == Colors.WARN or status == "⚠️":
         print(f"{Colors.YELLOW}{status} {message}{Colors.RESET}")
 
     if solution:
-        print(f"  {Colors.BLUE}➜{Colors.RESET} {solution}")
+        print(f"  {Colors.BLUE}{arrow}{Colors.RESET} {solution}")
 
 
 def check_claude_cli() -> Tuple[str, str, str]:
@@ -272,11 +297,11 @@ def run_all_checks() -> List[Tuple[str, str, str]]:
     return checks
 
 
-def print_summary(checks: List[Tuple[str, str, str]]):
+def print_summary(checks: List[Tuple[str, Tuple[str, str, str]]]):
     """打印检查摘要"""
-    passed = sum(1 for _, status, _ in checks if "✅" in status)
-    failed = sum(1 for _, status, _ in checks if "❌" in status)
-    warnings = sum(1 for _, status, _ in checks if "⚠️" in status)
+    passed = sum(1 for _, (status, _, _) in checks if "✅" in status or "[OK]" in status)
+    failed = sum(1 for _, (status, _, _) in checks if "❌" in status or "[FAIL]" in status)
+    warnings = sum(1 for _, (status, _, _) in checks if "⚠️" in status or "[WARN]" in status)
 
     print(f"\n{Colors.BOLD}检查摘要{Colors.RESET}")
     print(f"{'=' * 50}")
@@ -307,7 +332,7 @@ def main():
 
     checks = run_all_checks()
 
-    for name, (status, message, solution) in [(name, check) for name, check in checks]:
+    for name, (status, message, solution) in checks:
         print_result(status, f"{name}: {message}", solution)
 
     print_summary(checks)
