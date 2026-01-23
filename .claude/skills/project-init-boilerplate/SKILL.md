@@ -64,7 +64,9 @@ claude mcp list
 - 检查 MCP 配置完整性
 
 **触发短语**：
-- "帮我初始化项目"
+- "帮我初始化项目" (标准模式)
+- "帮我初始化项目（最小）" (最小模式)
+- "帮我初始化项目（完整）" (完整模式)
 - "setup project"
 - "配置 MCP"
 - "检查 MCP 状态"
@@ -97,28 +99,85 @@ cat .claude/mcp_config.json
 # - 验证配置：如果状态与配置一致
 ```
 
-### 阶段 3：文档生成 (Phase 3: Documentation)
+### 阶段 3：知识库初始化 (Phase 3: Memory Bank Initialization)
 
 ```bash
-# 基于**实际 MCP 状态**生成文档：
-# 1. docs/MCP_USAGE_GUIDE.md - 与实际状态一致
-# 2. docs/MCP_BEST_PRACTICES.md - 通用最佳实践
-# 3. docs/AUTO_DEV_WORKFLOW.md - 开发工作流
+# 检测项目类型并生成 memory-bank/ 知识库：
+# 1. 运行 scripts/detect-project-type.py 检测项目类型
+# 2. 创建 memory-bank/ 目录结构
+# 3. 生成 5 个核心文档：
+#    - prd.md (产品需求文档)
+#    - tech-stack.md (技术栈文档)
+#    - implementation-plan.md (实施计划)
+#    - progress.md (进度记录)
+#    - architecture.md (架构文档)
+# 4. 生成 3 个提示词模板：
+#    - prompts/initial.md (初始提示词)
+#    - prompts/implementation.md (实施提示词)
+#    - prompts/debug.md (调试提示词)
 ```
 
-### 阶段 4：验证检查 (Phase 4: Validation)
+### 阶段 4：开发规范生成 (Phase 4: Development Standards)
+
+```bash
+# 生成/更新项目开发规范：
+# 1. 更新 CLAUDE.md (Claude Code 开发规范)
+#    - 项目概述和目标
+#    - 技术栈和目录结构
+#    - 开发规范和 NPM scripts
+#    - MCP 服务器清单
+#    - Vibe Coding 工作流
+# 2. (可选) 生成 .cursorrules (仅当使用 Cursor IDE)
+# 3. 集成 Vibe Coding 工作流
+```
+
+### 阶段 5：验证检查 (Phase 5: Validation)
 
 ```bash
 # 质量门检查：
 # - [ ] MCP 状态与配置一致
 # - [ ] 文档与实际状态匹配
+# - [ ] memory-bank/ 已创建
+# - [ ] CLAUDE.md 已更新
 # - [ ] 环境变量已配置
 # - [ ] 所有 MCP 已连接
+# - [ ] (可选) Memory MCP 知识图谱已初始化
 ```
 
 ---
 
 ## Vibe Coding 工作流
+
+### 项目类型检测
+
+在初始化知识库之前，会自动检测项目类型：
+
+```bash
+# 检测逻辑
+1. 检查 package.json → Node.js 项目
+   - electron → electron-app
+   - next → nextjs-app
+   - react → react-app
+   - vue → vue-app
+
+2. 检查 go.mod → Go 服务
+
+3. 检查 pyproject.toml → Python 包
+
+4. 检查 Cargo.toml → Rust CLI
+
+5. 默认 → generic
+```
+
+**支持的类型**：
+- `electron-app` (Electron 桌面应用)
+- `react-app` (React Web 应用)
+- `nextjs-app` (Next.js 全栈应用)
+- `vue-app` (Vue Web 应用)
+- `go-service` (Go 后端服务)
+- `python-package` (Python 包)
+- `rust-cli` (Rust CLI 工具)
+- `generic` (通用项目)
 
 ### 什么是 Vibe Coding？
 
@@ -262,8 +321,13 @@ say "帮我初始化项目"
 - [ ] 对比状态与配置差异
 - [ ] 更新配置文件
 - [ ] 生成文档（基于实际状态）
-- [ ] 初始化知识库
-- [ ] 配置开发规范
+- [ ] 检测项目类型
+- [ ] 创建 memory-bank/ 目录
+- [ ] 生成 5 个核心文档
+- [ ] 生成 3 个提示词模板
+- [ ] 更新 CLAUDE.md
+- [ ] (可选) 生成 .cursorrules
+- [ ] (可选) 初始化 Memory MCP
 - [ ] 验证完整性
 - [ ] 创建 Git 提交
 ```
@@ -299,6 +363,48 @@ say "验证 MCP 配置"
 
 # 检查文档完整性
 say "检查 MCP 文档"
+```
+
+### 分层初始化选项
+
+**目标**：支持不同场景的初始化需求
+
+#### 最小模式 (3-5 分钟)
+```bash
+触发: "帮我初始化项目（最小）"
+
+内容：
+- ✅ mcp_config.json
+- ✅ .env.example
+- ❌ memory-bank/
+- ❌ CLAUDE.md 更新
+- ❌ Memory MCP
+```
+
+#### 标准模式 (10-15 分钟) ← 推荐
+```bash
+触发: "帮我初始化项目"
+
+内容：
+- ✅ mcp_config.json
+- ✅ .env.example
+- ✅ memory-bank/ (5 个核心文档)
+- ✅ CLAUDE.md 更新
+- ❌ Memory MCP
+```
+
+#### 完整模式 (20-30 分钟)
+```bash
+触发: "帮我初始化项目（完整）"
+
+内容：
+- ✅ mcp_config.json
+- ✅ .env.example
+- ✅ memory-bank/ (5 个核心文档 + 3 个提示词)
+- ✅ CLAUDE.md 更新
+- ✅ Memory MCP 知识图谱
+- ✅ docs/ (MCP 文档)
+- 🔄 .cursorrules (可选，仅当使用 Cursor IDE)
 ```
 
 ## 智能决策流程
@@ -585,6 +691,13 @@ Context: 用户刚安装了新 MCP
 ## 维护说明
 
 ### 版本历史
+- **v2.1** (2026-01-23):
+  - ✅ 新增 Phase 3: 知识库初始化 (memory-bank/)
+  - ✅ 新增 Phase 4: 开发规范生成 (CLAUDE.md)
+  - ✅ 新增项目类型自动检测
+  - ✅ 新增模板系统 (templates/)
+  - ✅ 新增分层初始化模式（最小/标准/完整）
+  - ✅ 集成 Vibe Coding 工作流
 - **v2.0** (2026-01-23): 智能状态驱动初始化
 - **v1.0** (2026-01-21): 原始模板版本
 

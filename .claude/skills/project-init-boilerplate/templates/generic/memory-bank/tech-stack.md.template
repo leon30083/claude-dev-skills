@@ -1,0 +1,144 @@
+# {{ project_name }} - 技术栈文档
+
+## 项目类型
+
+**类型**: {{ project_type }}
+**语言**: {{ primary_language }}
+
+---
+
+## 核心框架
+
+{% for framework in frameworks %}
+### {{ framework.name }}
+
+**版本**: {{ framework.version | default('latest') }}
+**用途**: {{ framework.purpose }}
+**文档**: {{ framework.docs | default('#') }}
+
+{% endfor %}
+
+---
+
+## 依赖管理
+
+### 生产依赖
+{% if dependencies %}
+{% for dep in dependencies %}
+- **{{ dep.name }}**: {{ dep.version | default('*') }} - {{ dep.description | default('') }}
+{% endfor %}
+{% else %}
+待定义生产依赖
+{% endif %}
+
+### 开发依赖
+{% if dev_dependencies %}
+{% for dep in dev_dependencies %}
+- **{{ dep.name }}**: {{ dep.version | default('*') }} - {{ dep.description | default('') }}
+{% endfor %}
+{% else %}
+待定义开发依赖
+{% endif %}
+
+---
+
+## 构建工具
+
+{% for tool in build_tools %}
+- **{{ tool.name }}**: {{ tool.version | default('latest') }}
+  - 用途: {{ tool.purpose }}
+{% endfor %}
+
+---
+
+## NPM Scripts
+
+| 命令 | 说明 |
+|------|------|
+{% if npm_scripts %}
+{% for script in npm_scripts %}
+| `npm run {{ script.name }}` | {{ script.description }} |
+{% endfor %}
+{% else %}
+待定义 NPM scripts
+{% endif %}
+
+---
+
+## MCP 服务器 ({{ mcp_count }} 个)
+
+| # | MCP | 类型 | 用途 |
+|---|-----|------|------|
+{% for mcp in mcp_servers %}
+| {{ loop.index }} | {{ mcp.name }} | {{ mcp.type | default('N/A') }} | {{ mcp.purpose }} |
+{% endfor %}
+
+---
+
+## 开发规范
+
+### 代码风格
+- **Linter**: {{ linter | default('待配置') }}
+- **Formatter**: {{ formatter | default('待配置') }}
+- **Style Guide**: {{ style_guide | default('待配置') }}
+
+### Git 工作流
+- **分支策略**: {{ branch_strategy | default('待定义') }}
+- **提交规范**: {{ commit_convention | default('待定义') }}
+
+### 测试策略
+- **单元测试**: {{ unit_test_framework | default('待配置') }}
+- **集成测试**: {{ integration_test_framework | default('待配置') }}
+- **E2E 测试**: {{ e2e_test_framework | default('待配置') }}
+
+---
+
+## 架构决策
+
+### {% if architecture_decisions %}{% for decision in architecture_decisions %}
+#### {{ decision.title }}
+
+**背景**: {{ decision.context }}
+**决策**: {{ decision.decision }}
+**原因**: {{ decision.rationale }}
+{% if decision.consequences %}
+**后果**: {{ decision.consequences }}
+{% endif %}
+
+{% endfor %}{% else %}
+待定义架构决策
+{% endif %}
+
+---
+
+## 环境配置
+
+### 必需的 API Keys
+{% if api_keys %}
+{% for key in api_keys %}
+| 变量名 | 说明 | 获取方式 |
+|--------|------|---------|
+| `{{ key.name }}` | {{ key.description }} | {{ key.url }} |
+{% endfor %}
+{% else %}
+待定义 API Keys
+{% endif %}
+
+### 环境变量
+见 `.env.example` 文件。
+
+---
+
+## 参考资料
+
+{% if references %}
+{% for ref in references %}
+- [{{ ref.title }}]({{ ref.url }}) - {{ ref.description | default('') }}
+{% endfor %}
+{% else %}
+待添加参考资料
+{% endif %}
+
+---
+
+**最后更新**: {{ current_date }}
