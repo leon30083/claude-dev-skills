@@ -1,0 +1,614 @@
+---
+name: project-init-boilerplate
+description: "智能项目初始化 Skill。基于实际 MCP 状态动态生成 AI 辅助开发环境：自动检测、验证、同步配置、文档、知识库。触发短语：'帮我初始化项目', 'setup project', '配置 MCP', '检查 MCP 状态'"
+---
+
+# Project Init Boilerplate v2
+
+智能项目初始化系统 - 基于实际状态动态配置 AI 辅助开发环境。
+
+## 前置条件
+
+在使用此 Skill 之前，请确保满足以下条件：
+
+### 必需条件
+
+- ✅ **已安装 Claude CLI**: `npm install -g @anthropic-ai/claude-code`
+- ✅ **已登录 Claude**: `claude auth login`
+- ✅ **当前目录有写入权限**
+- ✅ **已初始化 Git 仓库** (可选，但推荐)
+
+### 验证方式
+
+```bash
+# 检查 Claude CLI 版本
+claude --version
+
+# 检查已登录状态
+claude auth whoami
+
+# 检查 MCP 状态（可选）
+claude mcp list
+```
+
+### 可选条件
+
+- ⚠️ **Docker 已运行**（如果使用 GitHub MCP）
+- ⚠️ **API Keys 已配置**（根据需要配置的 MCP）
+
+### 如果条件不满足
+
+| 问题 | 解决方案 |
+|------|---------|
+| `claude` 命令不存在 | 运行 `npm install -g @anthropic-ai/claude-code` |
+| 未登录 Claude | 运行 `claude auth login` |
+| Docker 未运行 | 启动 Docker Desktop（GitHub MCP 需要） |
+| 无 API Keys | 初始化后会生成 `.env.example` 模板 |
+
+---
+
+## 核心改进
+
+**v2 相比原版本的改进**：
+- ✅ **状态驱动**：先检查实际 MCP 状态，再生成文档
+- ✅ **动态验证**：每个步骤后验证结果
+- ✅ **智能对比**：自动同步配置文件与实际状态
+- ✅ **增量更新**：支持更新已有配置，避免覆盖
+
+## When to Use This Skill
+
+**触发场景**：
+- 新项目初始化
+- 更新现有项目的 MCP 配置
+- 同步文档与实际 MCP 状态
+- 检查 MCP 配置完整性
+
+**触发短语**：
+- "帮我初始化项目"
+- "setup project"
+- "配置 MCP"
+- "检查 MCP 状态"
+- "同步 MCP 文档"
+- "更新 MCP 配置"
+
+## 核心工作流程
+
+### 阶段 1：状态检测 (Phase 1: State Detection)
+
+```bash
+# 1. 检查已安装的 MCP
+claude mcp list
+
+# 2. 读取现有配置
+cat .claude/mcp_config.json
+
+# 3. 对比状态与配置
+# - 检查数量是否一致
+# - 检查配置是否正确
+# - 识别缺失/多余的配置
+```
+
+### 阶段 2：配置同步 (Phase 2: Config Sync)
+
+```bash
+# 根据检测结果执行：
+# - 新建配置：如果 mcp_config.json 不存在
+# - 更新配置：如果状态与配置不符
+# - 验证配置：如果状态与配置一致
+```
+
+### 阶段 3：文档生成 (Phase 3: Documentation)
+
+```bash
+# 基于**实际 MCP 状态**生成文档：
+# 1. docs/MCP_USAGE_GUIDE.md - 与实际状态一致
+# 2. docs/MCP_BEST_PRACTICES.md - 通用最佳实践
+# 3. docs/AUTO_DEV_WORKFLOW.md - 开发工作流
+```
+
+### 阶段 4：验证检查 (Phase 4: Validation)
+
+```bash
+# 质量门检查：
+# - [ ] MCP 状态与配置一致
+# - [ ] 文档与实际状态匹配
+# - [ ] 环境变量已配置
+# - [ ] 所有 MCP 已连接
+```
+
+---
+
+## Vibe Coding 工作流
+
+### 什么是 Vibe Coding？
+
+**Vibe Coding** 是一种以**规划驱动**和**模块化**为核心的 AI 结对编程方法论。
+
+> **核心理念**：规划就是一切。谨慎让 AI 自主规划，否则代码库会变成无法管理的乱麻。
+
+### 与项目初始化的集成
+
+项目初始化完成后，建议按 Vibe Coding 方法论建立开发规范：
+
+#### 第 1 步：创建记忆库（Memory Bank）
+
+```bash
+# 创建项目记忆库目录结构
+mkdir -p memory-bank
+touch memory-bank/{prd,tech-stack,implementation-plan,progress,architecture}.md
+```
+
+**目录结构**：
+```
+memory-bank/
+├── prd.md                    # 产品需求文档
+├── tech-stack.md             # 技术栈选择
+├── implementation-plan.md    # 实施计划
+├── progress.md              # 进度记录
+└── architecture.md          # 架构文档
+```
+
+#### 第 2 步：初始化开发规范
+
+在项目根目录创建或更新 `CLAUDE.md`，包含：
+
+```markdown
+# 项目名称
+
+## 一句话目标
+项目做什么，不做什么。
+
+## 技术栈约定
+使用哪些框架/工具，为什么选择。
+
+## 模块化原则
+按职责拆分，禁止单体文件。
+
+## 文档先行
+代码前先写设计文档。
+```
+
+#### 第 3 步：建立规划驱动流程
+
+使用以下提示词模板开始开发：
+
+```
+阅读 memory-bank/ 中所有文档，然后：
+1. 确认是否完全理解项目目标
+2. 提出需要澄清的问题
+3. 等待我确认后再开始编码
+```
+
+### Vibe Coding 核心原则
+
+#### 道（核心原则）
+
+```
+- 凡是 AI 能做的，就不要人工做
+- 一切问题问 AI
+- 先结构，后代码
+- 奥卡姆剃刀定理：如无必要，勿增代码
+- 帕累托法则：关注重要的那 20%
+```
+
+#### 法（工作方法）
+
+```
+- 一句话目标 + 非目标
+- 能抄不写，使用成熟方案（Glue Coding）
+- 接口先行，实现后补
+- 一次只改一个模块
+- 文档即上下文，不是事后补
+```
+
+#### 术（具体技巧）
+
+```
+- 明确写清：能改什么，不能改什么
+- Debug 只给：预期 vs 实际
+- 代码一多就切会话
+- 每个里程碑更新 progress.md
+```
+
+### 初始化后建议
+
+完成项目初始化后，建议执行以下步骤：
+
+1. **创建 Memory Bank**
+   ```bash
+   say "创建 memory-bank 目录结构"
+   ```
+
+2. **询问 Vibe Coding 方法**
+   ```bash
+   say "如何用 Vibe Coding 方式开发这个项目？"
+   ```
+
+3. **开始规划驱动开发**
+   ```bash
+   say "阅读 memory-bank/ 所有文档，帮我规划第一步"
+   ```
+
+### 相关 Skill
+
+- **vibe-coding-cn** - 完整的 Vibe Coding 方法论
+  - 触发短语: "vibe coding", "AI结对编程", "规划驱动开发"
+  - GitHub: https://github.com/leon30083/vibe-coding-cn
+
+---
+
+## Quick Reference Patterns
+
+### Pattern 1: 智能初始化（推荐）
+
+```bash
+# 一键智能初始化
+say "帮我初始化项目"
+
+# AI 执行流程：
+# 1. 检查 MCP 状态
+# 2. 分析项目结构
+# 3. 对比配置与状态
+# 4. 生成/更新配置
+# 5. 生成文档（基于实际状态）
+# 6. 验证完整性
+```
+
+**检查清单**：
+```
+智能初始化进度：
+- [ ] 检查 MCP 实际状态
+- [ ] 读取现有配置
+- [ ] 对比状态与配置差异
+- [ ] 更新配置文件
+- [ ] 生成文档（基于实际状态）
+- [ ] 初始化知识库
+- [ ] 配置开发规范
+- [ ] 验证完整性
+- [ ] 创建 Git 提交
+```
+
+### Pattern 2: 状态检查与同步
+
+```bash
+# 仅检查状态
+say "检查 MCP 状态"
+
+# 同步配置与状态
+say "同步 MCP 配置"
+
+# 更新文档
+say "更新 MCP 文档"
+```
+
+### Pattern 3: 增量更新
+
+```bash
+# 添加新 MCP 服务器后同步
+say "添加了新 MCP，更新配置"
+
+# 删除 MCP 服务器后同步
+say "删除了 MCP，更新配置"
+```
+
+### Pattern 4: 完整性验证
+
+```bash
+# 验证所有配置正确
+say "验证 MCP 配置"
+
+# 检查文档完整性
+say "检查 MCP 文档"
+```
+
+## 智能决策流程
+
+### 决策树：配置与状态对比
+
+```
+开始
+  │
+  ├─ mcp_config.json 存在？
+  │   ├─ 否 → 创建新配置
+  │   └─ 是 → 继续检查
+  │
+  ├─ 配置数量 == 实际数量？
+  │   ├─ 否 → 更新配置数量
+  │   └─ 是 → 继续检查
+  │
+  ├─ 所有 MCP 都已连接？
+  │   ├─ 否 → 报告问题，等待用户
+  │   └─ 是 → 继续检查
+  │
+  ├─ 文档存在且最新？
+  │   ├─ 否 → 重新生成文档
+  │   └─ 是 → 配置完整
+  │
+  └─ 完成
+```
+
+### 状态检测逻辑
+
+```python
+# 伪代码：智能状态检测
+def smart_check():
+    # 1. 获取实际状态
+    actual_mcp = run_command("claude mcp list")
+    actual_count = count_connected(actual_mcp)
+
+    # 2. 读取配置
+    config = read_json(".claude/mcp_config.json")
+    config_count = len(config["mcpServers"])
+
+    # 3. 对比
+    if actual_count != config_count:
+        return f"配置数量不一致：实际 {actual_count}，配置 {config_count}"
+
+    # 4. 检查文档
+    if doc_exists():
+        doc_count = extract_mcp_count_from_doc()
+        if doc_count != actual_count:
+            return f"文档数量过时：文档 {doc_count}，实际 {actual_count}"
+
+    return "状态一致，无需更新"
+```
+
+## 文档生成规则
+
+### 规则 1：基于实际状态
+
+```markdown
+# ✅ 正确：从实际状态生成
+actual_mcp = run_mcp_list()
+for mcp in actual_mcp:
+    add_to_doc(mcp.name, mcp.status, mcp.type)
+
+# ❌ 错误：使用固定模板
+doc = """这里有 10 个 MCP：..."""  # 硬编码数量
+```
+
+### 规则 2：动态表格生成
+
+```markdown
+# 从 MCP 状态动态生成表格
+| # | MCP | 类型 | 状态 |
+|---|-----|------|------|
+{% for mcp in mcps %}
+| {{ loop.index }} | {{ mcp.name }} | {{ mcp.type }} | {{ mcp.status }} |
+{% endfor %}
+```
+
+### 规则 3：验证命令输出
+
+```bash
+# 文档中的示例输出应与实际一致
+预期输出：
+```
+{{ run_command("claude mcp list") }}
+```
+```
+
+## 环境变量管理
+
+### 规则
+
+1. **从不创建真实 .env** - 只创建 .env.example
+2. **检测现有 .env** - 如果存在，询问是否更新
+3. **安全警告** - 添加敏感信息警告
+
+### .env.example 模板
+
+```bash
+# MCP 服务器环境变量
+# ⚠️ 警告：不要提交真实的 .env 文件到版本控制
+# 请复制此文件为 .env 并填入真实值
+
+# GitHub MCP - GitHub 仓库操作
+GITHUB_TOKEN=your_github_pat_here
+
+# 智谱 GLM MCP - 网络搜索、网页读取、仓库搜索
+GLM_API_KEY=your_glm_api_key_here
+
+# 智谱视觉 MCP - 图像/视频理解
+ZAI_API_KEY=your_zai_api_key_here
+
+# 可选配置
+# GEMINI_API_KEY=your_gemini_key_here
+# OPENAI_API_KEY=your_openai_key_here
+```
+
+## 质量门检查表
+
+### 初始化前检查
+
+- [ ] 当前目录是 Git 仓库
+- [ ] 有写入权限
+- [ ] Docker 已安装（如果使用 GitHub MCP）
+
+### 初始化中检查
+
+- [ ] MCP 状态检测成功
+- [ ] 配置文件正确创建/更新
+- [ ] 环境变量模板已创建
+- [ ] 文档生成成功
+
+### 初始化后验证
+
+- [ ] `claude mcp list` 显示所有服务器已连接
+- [ ] 配置文件中 MCP 数量与实际一致
+- [ ] 文档中 MCP 数量与实际一致
+- [ ] .env.example 已创建
+- [ ] CLAUDE.md 已更新
+
+## Examples
+
+### Example 1: 新项目智能初始化
+
+**输入**：
+```text
+User: "帮我初始化项目"
+Context: 空 Git 仓库
+```
+
+**执行流程**：
+```
+1. 检查 MCP 状态
+   → 检测到 11 个 MCP 已连接
+
+2. 读取现有配置
+   → .claude/mcp_config.json 不存在
+
+3. 创建配置
+   → 从实际状态生成 mcp_config.json
+
+4. 生成文档
+   → 基于实际 11 个 MCP 生成文档
+
+5. 验证
+   → 配置数量：11
+   → 文档数量：11
+   → 实际数量：11
+   → ✅ 一致
+```
+
+**输出**：
+- 配置文件：11 个 MCP
+- 文档：与实际状态一致
+- 验证：通过
+
+### Example 2: 状态同步
+
+**输入**：
+```text
+User: "检查 MCP 状态"
+Context: 配置文件记录 10 个，实际 11 个
+```
+
+**执行流程**：
+```
+1. 检查实际状态
+   → 11 个 MCP 已连接
+
+2. 读取配置
+   → 记录 10 个
+
+3. 对比
+   → 配置过时
+
+4. 更新配置
+   → 更新为 11 个
+
+5. 更新文档
+   → 更新文档中的数量
+
+6. 验证
+   → ✅ 一致
+```
+
+**输出**：
+```
+检测到配置与实际状态不一致：
+- 配置数量：10
+- 实际数量：11
+- 差异：+1 (zai-mcp-server)
+
+已自动更新配置和文档。
+```
+
+### Example 3: 增量更新
+
+**输入**：
+```text
+User: "添加了新 MCP，更新配置"
+Context: 用户刚安装了新 MCP
+```
+
+**执行流程**：
+```
+1. 检查状态
+   → 12 个 MCP（新增 1 个）
+
+2. 读取配置
+   → 11 个
+
+3. 识别差异
+   → 新增：new-mcp-server
+
+4. 更新配置
+   → 添加新 MCP 配置
+
+5. 更新文档
+   → 添加新 MCP 文档
+
+6. 验证
+   → ✅ 一致
+```
+
+## 错误处理
+
+### 场景 1：MCP 连接失败
+
+```bash
+# 检测到部分 MCP 未连接
+❌ github: Docker 连接失败
+
+解决方案：
+1. 检查 Docker 是否运行
+2. 检查环境变量是否配置
+3. 运行 claude mcp list 查看详情
+```
+
+### 场景 2：配置文件损坏
+
+```bash
+# 配置文件 JSON 格式错误
+❌ mcp_config.json: 语法错误
+
+解决方案：
+1. 备份现有配置
+2. 从实际状态重建配置
+3. 验证 JSON 格式
+```
+
+### 场景 3：文档不一致
+
+```bash
+# 文档数量与实际不符
+⚠️ 文档记录 10 个，实际 11 个
+
+解决方案：
+1. 重新生成文档
+2. 基于 MCP 状态更新
+3. 验证一致性
+```
+
+## 维护说明
+
+### 版本历史
+- **v2.0** (2026-01-23): 智能状态驱动初始化
+- **v1.0** (2026-01-21): 原始模板版本
+
+### 已知限制
+- 需要 `claude` CLI 工具
+- Docker 需要 Docker Desktop 运行
+- 状态检测依赖 `claude mcp list` 输出格式
+
+### 改进建议
+- 支持配置文件备份
+- 支持配置版本回滚
+- 支持 MCP 配置导入/导出
+
+## References
+
+- `references/index.md` - 参考文档索引
+- `references/mcp-servers.md` - MCP 服务器配置详解
+- `references/documentation.md` - 文档生成模板
+- `references/quality-checklist.md` - 质量检查清单
+- `scripts/setup-mcp.sh` - MCP 配置脚本
+- `scripts/init-knowledge-base.sh` - 知识库初始化脚本
+
+---
+
+**最后更新**: 2026-01-23
+**版本**: v2.0
+**仓库**: https://github.com/leon30083/claude-dev-skills

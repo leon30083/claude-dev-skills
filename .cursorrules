@@ -1,0 +1,150 @@
+# Cursor IDE Project Coding Rules
+
+## Project Overview
+- **Name**: Skills 管理器 (Skill Manager)
+- **Type**: Claude Code Skills 开发与管理工作区
+- **Description**: 用于创建、测试和管理 Claude Code Skills 的工作区
+- **Location**: E:\User\GitHub\skill-manager
+
+## Tech Stack
+- **Language**: 中文文档, Bash脚本, Python脚本
+- **Tools**: Claude Code, MCP Servers, Docker
+- **Skills Framework**: Claude Code Skills (SKILL.md format)
+
+## Project Structure
+```
+skill-manager/
+├── .claude/                    # Claude 配置
+│   ├── skills/                # 已安装的 Skills
+│   │   ├── project-init-boilerplate/
+│   │   ├── skill-creator/
+│   │   └── glm-mcp-helper/
+│   ├── mcp_config.json        # MCP 配置
+│   └── settings.local.json    # 本地设置
+├── docs/                      # 项目文档
+│   ├── MCP_USAGE_GUIDE.md
+│   ├── MCP_BEST_PRACTICES.md
+│   └── AUTO_DEV_WORKFLOW.md
+├── GLM使用教程/               # GLM MCP 文档
+├── 卡神skill教程/             # 其他教程
+└── .env.example              # 环境变量模板
+```
+
+## Core Skills
+
+### 1. project-init-boilerplate
+- **用途**: 项目初始化
+- **触发**: "帮我初始化项目", "setup project"
+- **功能**:
+  - 配置 10 个 MCP 服务器
+  - 生成完整文档系统
+  - 初始化 Memory MCP 知识库
+  - 配置开发规范
+
+### 2. skill-creator
+- **用途**: 创建新 Skills
+- **触发**: "创建一个新 skill"
+- **功能**:
+  - 生成 Skill 模板
+  - 安全扫描检查
+  - 打包和验证
+
+### 3. glm-mcp-helper
+- **用途**: GLM MCP 配置助手
+- **触发**: "配置 GLM MCP"
+- **功能**:
+  - ZRead 配置
+  - Web Search Prime 配置
+  - Web Reader 配置
+  - Visual Understanding 配置
+
+## Development Workflow
+
+### 创建新 Skill
+```bash
+# 1. 使用 skill-creator
+say "创建一个新 skill"
+
+# 2. 编辑生成的 SKILL.md
+# 3. 验证格式
+python .claude/skills/skill-creator/scripts/quick_validate.py
+
+# 4. 安全扫描
+python .claude/skills/skill-creator/scripts/security_scan.py skill-name/
+
+# 5. 测试使用
+say "使用 [skill-name] 技能"
+```
+
+### 测试 Skill
+```bash
+# 1. 验证 MCP 连接
+claude mcp list
+
+# 2. 测试 skill 功能
+say "使用 [skill-name] 执行某任务"
+
+# 3. 查看知识库
+say "读取整个知识图谱"
+```
+
+## Code Standards
+
+### SKILL.md 格式
+- 必需 YAML frontmatter (name, description)
+- 使用第三人称描述
+- 包含触发短语示例
+- 避免版本号和绝对路径
+
+### 安全规则
+- ❌ 禁止: 绝对路径 (`/Users/username/`)
+- ❌ 禁止: 个人用户名/公司名
+- ❌ 禁止: 版本号在 SKILL.md 中
+- ✅ 允许: 相对路径 (`scripts/`)
+- ✅ 允许: 占位符 (`username`, `your-company`)
+
+### 中文优先
+- 所有文档使用中文
+- 进度消息使用中文
+- 错误提示使用中文
+
+## MCP Quick Reference
+
+| 需求 | MCP | 工具 |
+|------|-----|------|
+| 知识存储 | Memory | `create_entities`, `create_relations` |
+| GitHub 操作 | GitHub | `search_repositories`, `get_file_contents` |
+| 官方文档 | Context7 | `query-docs` |
+| 网络搜索 | Web Search Prime | `webSearchPrime` |
+| 网页提取 | Web Reader | `webReader` |
+| 仓库搜索 | ZRead | `get_repo_structure` |
+| 复杂推理 | Sequential Thinking | `sequentialthinking` |
+
+## Important Notes
+
+1. **环境变量**: 复制 `.env.example` 为 `.env` 并填入 API Keys
+2. **MCP 配置**: 已配置 10 个 MCP 服务器，详见 `.claude/mcp_config.json`
+3. **知识库**: Memory MCP 已初始化，包含 3 个核心 Skills
+4. **安全**: 所有 Skills 必须通过 `security_scan.py` 检查
+5. **文档**: 3 个核心文档已生成在 `docs/` 目录
+
+## 快速命令
+
+```bash
+# 查看 MCP 状态
+claude mcp list
+
+# 验证 Skill
+python .claude/skills/skill-creator/scripts/quick_validate.py
+
+# 安全扫描
+python .claude/skills/skill-creator/scripts/security_scan.py
+
+# 打包 Skill
+python .claude/skills/skill-creator/scripts/package_skill.py
+```
+
+---
+
+**最后更新**: 2026-01-23
+**维护者**: leon30083
