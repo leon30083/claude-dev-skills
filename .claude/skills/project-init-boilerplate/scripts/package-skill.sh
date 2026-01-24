@@ -29,7 +29,46 @@ OUTPUT_DIR="${2:-.}"
 
 # Get script directory
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SOURCE_SKILLS_DIR="$(dirname "$SCRIPT_DIR")"
+
+# Find skills root directory by searching upward
+# The skills root should contain multiple skill directories with SKILL.md files
+find_skills_root() {
+    local current_dir="$SCRIPT_DIR"
+    local max_depth=5
+    local depth=0
+
+    while [ $depth -lt $max_depth ]; do
+        # Check if current directory contains multiple subdirectories with SKILL.md
+        local skill_count=0
+        for dir in "$current_dir"/*/; do
+            if [ -f "${dir}SKILL.md" ]; then
+                skill_count=$((skill_count + 1))
+            fi
+        done
+
+        # If we found at least 2 skills, this is likely the skills root
+        if [ $skill_count -ge 2 ]; then
+            echo "$current_dir"
+            return 0
+        fi
+
+        # Move up one directory
+        current_dir="$(dirname "$current_dir")"
+        depth=$((depth + 1))
+    done
+
+    # Fallback: try common locations
+    if [ -d "$SCRIPT_DIR/../../../.claude/skills" ]; then
+        echo "$SCRIPT_DIR/../../../.claude/skills"
+        return 0
+    fi
+
+    # Last resort: use script's parent directory
+    echo "$(dirname "$SCRIPT_DIR")"
+    return 0
+}
+
+SOURCE_SKILLS_DIR="$(find_skills_root)"
 
 print_info() {
     echo -e "${BLUE}[INFO]${NC} $1"
@@ -53,11 +92,10 @@ sanitize_name() {
 
     # Remove path separators and dangerous characters
     name=$(echo "$name" | sed 's/[\/\\:\0]//g')
-    name=$(echo "$name" | sed 's/^[.\s]*//')
-    name=$(echo "$name" | sed 's/[.\s]*$//')
-
-    # Prevent directory traversal
-    name=$(echo "$name" | sed 's/^\.+//')
+    # Remove leading dots and whitespace (note: \. for literal dot)
+    name=$(echo "$name" | sed 's/^[\.[:space:]]*//')
+    # Remove trailing dots and whitespace
+    name=$(echo "$name" | sed 's/[\.[:space:]]*$//')
 
     # Limit length
     if [ ${#name} -gt 255 ]; then

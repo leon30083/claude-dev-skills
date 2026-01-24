@@ -116,9 +116,30 @@ get_leaderboard() {
             echo ""
         fi
     else
-        # Fallback: display raw JSON
-        print_warning "jq not found, displaying raw JSON"
-        cat "$tmp_file" | head -50
+        # Fallback: Use sed/awk to parse JSON (simple but works)
+        print_warning "jq not found, using built-in parser"
+        echo ""
+        echo "=========================================="
+        echo "  Skills.sh Leaderboard (Top 10)"
+        echo "=========================================="
+        echo ""
+        printf "%-40s %-12s %-30s\n" "Skill Name" "Installs" "Source"
+        printf "%-40s %-12s %-30s\n" "-----------------------------------" "--------" "------------------------------"
+
+        # Parse JSON using sed (simple approach for specific format)
+        grep -o '"name":"[^"]*"' "$tmp_file" | sed 's/"name":"//' | sed 's/"$//' | head -10 | while read -r name; do
+            # Find installs for this skill
+            local installs=$(grep -o '"'"$name"'[^}]*"installs":[0-9]*' "$tmp_file" | grep -o '"installs":[0-9]*' | head -1 | sed 's/"installs"://' || echo "0")
+            # Find source for this skill
+            local source=$(grep -o '"'"$name"'[^}]*"topSource":"[^"]*"' "$tmp_file" | grep -o '"topSource":"[^"]*"' | head -1 | sed 's/"topSource":"//' | sed 's/"$//' || echo "N/A")
+            printf "%-40s %-12s %-30s\n" "$name" "$installs" "$source"
+        done
+        echo ""
+        echo "💡 Tip: Install jq for better formatting:"
+        echo "   - Windows (Git Bash): pacman -S jq"
+        echo "   - macOS: brew install jq"
+        echo "   - Linux: sudo apt-get install jq"
+        echo ""
     fi
 
     rm -f "$tmp_file"

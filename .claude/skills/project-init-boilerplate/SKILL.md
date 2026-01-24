@@ -35,6 +35,54 @@ claude mcp list
 
 - ⚠️ **Docker 已运行**（如果使用 GitHub MCP）
 - ⚠️ **API Keys 已配置**（根据需要配置的 MCP）
+- ⚠️ **依赖工具已安装**（v2.5 新增功能需要）
+
+### 依赖工具安装 (v2.5)
+
+Phase 7 技能市场集成的某些功能需要额外工具：
+
+| 工具 | 用途 | 安装方法 |
+|------|------|----------|
+| **jq** | 美化 JSON 输出 | `pacman -S jq` (Git Bash) 或 `brew install jq` (macOS) |
+| **zip** | 打包技能为 .zip | `pacman -S zip` (Git Bash) 或 `apt-get install zip` (Linux) |
+| **npx** | 安装社区技能 | 通常随 Node.js 一起安装 |
+
+#### Windows (Git Bash) 安装
+
+```bash
+# 安装 jq（美化 JSON）
+pacman -S jq
+
+# 安装 zip（打包工具）
+pacman -S zip
+
+# 验证安装
+jq --version
+zip --version
+```
+
+#### macOS 安装
+
+```bash
+# 使用 Homebrew
+brew install jq
+brew install zip
+```
+
+#### Linux 安装
+
+```bash
+# Debian/Ubuntu
+sudo apt-get install jq zip
+
+# Fedora
+sudo dnf install jq zip
+
+# Arch Linux
+sudo pacman -S jq zip
+```
+
+**注意**：这些工具是**可选的**。脚本会在工具缺失时提供备用方案或友好的错误提示。
 
 ### 如果条件不满足
 
@@ -44,6 +92,9 @@ claude mcp list
 | 未登录 Claude | 运行 `claude auth login` |
 | Docker 未运行 | 启动 Docker Desktop（GitHub MCP 需要） |
 | 无 API Keys | 初始化后会生成 `.env.example` 模板 |
+| `jq` 命令不存在 | 运行 `pacman -S jq` (Git Bash) 或 `brew install jq` (macOS) |
+| `zip` 命令不存在 | 运行 `pacman -S zip` (Git Bash) 或 `apt-get install zip` (Linux) |
+| `npx` 命令不存在 | 运行 `npm install -g npx` 或重装 Node.js |
 
 ---
 
