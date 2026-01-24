@@ -388,14 +388,282 @@ say "下载这个 URL 的文件"
 
 **用途**：操作 Notion 数据库和页面
 
+**类型**：Local (npx)
+**配置**：需要 `NOTION_API_KEY` 和 `NOTION_DATABASE_ID`（可选）
+
+#### 📝 核心功能工具
+
+| 工具 | 说明 | 使用场景 |
+|------|------|---------|
+| `API-retrieve-a-page` | 读取页面内容 | 获取 Notion 页面详情 |
+| `API-append-block-children` | 添加子块 | 在页面末尾添加内容 |
+| `API-create-a-page` | 创建新页面 | 创建 Notion 页面 |
+| `API-patch-page` | 更新页面属性 | 修改页面标题、属性等 |
+| `API-search` | 搜索页面和数据库 | 查找 Notion 内容 |
+| `API-query-data-source` | 查询数据库 | 从数据库获取记录 |
+| `API-get-block-children` | 获取子块 | 读取页面的子内容 |
+
+#### 📖 详细使用说明
+
+##### 1. 读取页面 (API-retrieve-a-page)
+
+**功能**：获取 Notion 页面的完整内容
+
+**参数**：
+- `page_id` (必需): Notion 页面 ID（32 位 UUID）
+- `filter_properties` (可选): 指定返回的属性
+
 **使用示例**：
 ```bash
-# 创建页面
-say "在 Notion 中创建新页面"
+# 读取完整页面
+say "读取这个 Notion 页面的内容：https://www.notion.so/xxx"
 
-# 查询数据库
-say "查询 Notion 数据库中的任务"
+# 读取指定属性
+say "获取页面的标题和创建时间"
 ```
+
+**⚠️ 注意事项**：
+
+1. **页面内容大小限制**
+   - Notion 页面内容可能非常大（可达 97KB+）
+   - 超大页面会导致 `result exceeds maximum allowed tokens` 错误
+   - **解决方案**：使用分批读取或只读取需要的部分
+
+2. **子页面需要单独读取**
+   - 主页面只包含子页面的引用
+   - 子页面内容需要使用独立的 `API-retrieve-a-page` 调用
+   - **解决方案**：递归读取所有子页面
+
+3. **嵌套 JSON 结构**
+   - Notion API 返回的内容是嵌套的 JSON 结构
+   - 文本内容在 `results[].properties` 属性中
+   - **解决方案**：使用脚本解析结构化内容
+
+##### 2. 实战经验总结
+
+**经验 1: 处理超大页面**
+
+```python
+# 问题：页面内容 97,108 字符，无法直接读取
+# 解决方案：使用 Python 脚本解析嵌套结构
+
+import json
+
+def extract_notion_page(notion_file):
+    """解析 Notion 页面导出的 JSON 文件"""
+    with open(notion_file, 'r', encoding='utf-8') as f:
+        data = json.load(f)
+
+    # 递归提取所有文本块
+    def extract_text_from_block(block):
+        if 'paragraph' in block:
+            return block['paragraph']['text']['content']
+        # ... 其他类型处理
+        return ''
+
+    results = []
+    for block in data.get('blocks', []):
+        text = extract_text_from_block(block)
+        if text:
+            results.append(text)
+
+    return '\n'.join(results)
+```
+
+**经验 2: 读取子页面**
+
+```python
+# 问题：主页面包含子页面引用
+# 解决方案：递归读取所有子页面
+
+def read_notion_page_with_children(page_id):
+    """读取页面及其所有子页面"""
+
+    # 1. 读取主页面
+    main_page = notion.retrieve_page(page_id)
+
+    # 2. 检查是否有子页面
+    children = notion.get_block_children(page_id)
+
+    # 3. 递归读取子页面
+    for child in children['results']:
+        if child['type'] == 'child_page':
+            child_page = read_notion_page_with_children(child['id'])
+            main_page['children'].append(child_page)
+
+    return main_page
+```
+
+**经验 3: 内容格式化**
+
+```python
+# 问题：Notion API 返回的 JSON 格式不适合直接阅读
+# 解决方案：转换为 Markdown 格式
+
+def notion_to_markdown(notion_block):
+    """将 Notion 块转换为 Markdown"""
+
+    if notion_block['type'] == 'paragraph':
+        text = extract_text(notion_block['paragraph'])
+        return text + '\n'
+
+    elif notion_block['type'] == 'heading_1':
+        text = extract_text(notion_block['heading_1'])
+        return f'# {text}\n'
+
+    elif notion_block['type'] == 'bulleted_list_item':
+        text = extract_text(notion_block['bulleted_list_item'])
+        return f'- {text}\n'
+
+    # ... 更多类型处理
+```
+
+##### 3. 完整使用流程
+
+**步骤 1: 配置环境变量**
+
+```bash
+# .env 文件
+NOTION_API_KEY=secret_xxxxxxxxxxxxxx
+NOTION_DATABASE_ID=xxxxxxxxxxxxxxxxxxxxxxxxxx
+```
+
+**API Key 获取**：
+1. 访问 https://www.notion.so/my-integrations
+2. 创建 New integration
+3. 复制 Internal Integration Token
+4. 在 Notion 页面中添加该集成（Share → Invite）
+
+**步骤 2: 读取页面**
+
+```bash
+# 方式 1: 使用 URL
+say "读取这个页面：https://www.notion.so/Skill-2f2a3f9269aa80199367d7c1167205df"
+
+# 方式 2: 使用 Page ID
+say "读取页面 ID: 2f2a3f9269aa80199367d7c1167205df"
+```
+
+**步骤 3: 处理子页面**
+
+```bash
+# 检查是否需要读取子页面
+say "这个页面包含子页面吗？读取所有子页面内容"
+```
+
+**步骤 4: 格式化输出**
+
+```bash
+# 转换为 Markdown
+say "将 Notion 内容转换为 Markdown 格式并保存"
+```
+
+##### 4. 常见问题排查
+
+**问题 1: "Object not found" 错误**
+
+**原因**：
+- API Key 无效
+- 集成未添加到页面
+- Page ID 错误
+
+**解决方案**：
+1. 确认 API Key 正确
+2. 在 Notion 页面中 Share → Invite → 选择你的集成
+3. 确认 Page ID 格式正确（32 位 UUID）
+
+**问题 2: 页面内容过大**
+
+**原因**：
+- Notion 页面包含大量内容
+- 超过了 MCP 返回的 token 限制
+
+**解决方案**：
+1. 使用 `filter_properties` 只获取需要的属性
+2. 分批读取子页面
+3. 使用脚本处理大文件
+
+**问题 3: 中文乱码**
+
+**原因**：
+- 文件编码问题
+- JSON 解析时未指定编码
+
+**解决方案**：
+```python
+# ✅ 正确：指定 UTF-8 编码
+with open('output.json', 'r', encoding='utf-8') as f:
+    data = json.load(f)
+
+# ❌ 错误：使用系统默认编码
+with open('output.json', 'r') as f:
+    data = json.load(f)
+```
+
+##### 5. 高级技巧
+
+**技巧 1: 批量操作**
+
+```python
+# 一次读取多个页面
+page_ids = ['id1', 'id2', 'id3']
+pages = [notion.retrieve_page(pid) for pid in page_ids]
+```
+
+**技巧 2: 缓存结果**
+
+```python
+# 避免重复读取
+import pickle
+
+def get_page_with_cache(page_id):
+    cache_file = f'cache_{page_id}.pkl'
+    try:
+        with open(cache_file, 'rb') as f:
+            return pickle.load(f)
+    except FileNotFoundError:
+        page = notion.retrieve_page(page_id)
+        with open(cache_file, 'wb') as f:
+            pickle.dump(page, f)
+        return page
+```
+
+**技巧 3: 增量同步**
+
+```python
+# 只同步修改过的页面
+last_sync = '2024-01-01'
+results = notion.search({
+    'filter': {
+        'value': 'page',
+        'property': 'object'
+    },
+    'sort': {
+        'direction': 'descending',
+        'timestamp': 'last_edited_time'
+    }
+})
+
+for page in results['results']:
+    if page['last_edited_time'] > last_sync:
+        # 同步页面
+        pass
+```
+
+#### 🔧 环境变量
+
+Notion MCP 使用 `.env` 文件中的环境变量：
+
+```bash
+# .env 文件
+NOTION_API_KEY=secret_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+NOTION_DATABASE_ID=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx  # 可选，用于查询数据库
+```
+
+**权限要求**：
+- 读取页面内容
+- 创建和编辑页面（如需写入）
+- 访问数据库（如需查询）
 
 ---
 
