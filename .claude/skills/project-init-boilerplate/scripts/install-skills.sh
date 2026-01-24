@@ -1,8 +1,10 @@
 #!/bin/bash
-# install-skills.sh - Install core Skills to new project
+# install-skills.sh - Install complete Skills to new project (v2.3)
 #
-# This script copies essential Skills from the current project to a target project.
-# These Skills provide AI-assisted development capabilities.
+# This script copies all essential Skills from the current project to a target project.
+# These Skills provide complete AI-assisted development capabilities.
+#
+# v2.3 Changes: Unconditional complete installation - all 7 core Skills are installed.
 #
 # Usage:
 #   ./install-skills.sh <target-project-path>
@@ -27,18 +29,14 @@ SOURCE_SKILLS_DIR="$(dirname "$SCRIPT_DIR")"
 TARGET_PATH="${1:-.}"
 TARGET_SKILLS_DIR="$TARGET_PATH/.claude/skills"
 
-# Core Skills to install (in order of priority)
+# Core Skills to install (v2.3: unconditional complete installation)
 CORE_SKILLS=(
     "project-init-boilerplate"  # Project initialization (highest priority)
-    "vibe-coding-cn"           # AI pairing methodology
+    "vibe-coding-cn"           # AI pairing methodology + documentation generation
     "skill-creator"            # Create custom skills
-)
-
-# Optional Skills (project-specific)
-OPTIONAL_SKILLS=(
-    "glm-mcp-helper"           # GLM MCP configuration
     "skill-manager"            # Skill lifecycle management
     "skill-evolution-manager"  # Skill evolution tracking
+    "glm-mcp-helper"           # GLM MCP configuration
     "github-to-skills"         # GitHub repo to skill converter
 )
 
@@ -127,33 +125,8 @@ main() {
     done
 
     echo ""
-    print_info "Core Skills installation complete!"
+    print_success "All Skills installation complete!"
     echo ""
-
-    # Show optional skills
-    print_info "Optional Skills available:"
-    echo ""
-    for skill in "${OPTIONAL_SKILLS[@]}"; do
-        if [ -d "$SOURCE_SKILLS_DIR/$skill" ]; then
-            show_skill_summary "$skill"
-        fi
-    done
-
-    echo ""
-    print_info "To install optional skills, run:"
-    echo "  $0 $TARGET_PATH optional"
-    echo ""
-
-    # If "optional" argument is provided, install optional skills too
-    if [ "$2" = "optional" ]; then
-        print_info "Installing Optional Skills..."
-        echo ""
-        for skill in "${OPTIONAL_SKILLS[@]}"; do
-            if [ -d "$SOURCE_SKILLS_DIR/$skill" ]; then
-                copy_skill "$skill"
-            fi
-        done
-    fi
 
     # Summary
     echo ""
@@ -208,6 +181,10 @@ main() {
         echo "  - project-init-boilerplate: Trigger with '帮我初始化项目'"
         echo "  - vibe-coding-cn: Trigger with 'vibe coding'"
         echo "  - skill-creator: Trigger with '创建一个新 skill'"
+        echo "  - skill-manager: Skill lifecycle management"
+        echo "  - skill-evolution-manager: Skill evolution tracking"
+        echo "  - glm-mcp-helper: GLM MCP configuration"
+        echo "  - github-to-skills: GitHub repo to skill converter"
         echo ""
     else
         echo ""

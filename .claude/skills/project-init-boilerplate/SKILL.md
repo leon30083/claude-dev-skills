@@ -64,9 +64,9 @@ claude mcp list
 - 检查 MCP 配置完整性
 
 **触发短语**：
-- "帮我初始化项目" (标准模式)
-- "帮我初始化项目（最小）" (最小模式)
-- "帮我初始化项目（完整）" (完整模式)
+- "帮我初始化项目"（智能模式：询问是否复制 .env）
+- "帮我初始化项目（包含 .env）"（强制复制环境变量）
+- "帮我初始化项目（不含 .env）"（只创建模板）
 - "setup project"
 - "配置 MCP"
 - "检查 MCP 状态"
@@ -97,21 +97,31 @@ cat .claude/mcp_config.json
 # - 新建配置：如果 mcp_config.json 不存在
 # - 更新配置：如果状态与配置不符
 # - 验证配置：如果状态与配置一致
+
+# 环境变量处理（v2.4 新增）：
+# 1. 运行 scripts/setup-env.sh <target-path> <mode>
+# 2. 支持三种模式：
+#    - auto（默认）: 检测源项目 .env，询问用户是否复制
+#    - with: 强制复制 .env（如果源项目存在）
+#    - without: 只创建 .env.example
+# 3. 源文件查找优先级：
+#    - $HOME/.claude/.env（用户全局配置）
+#    - 母版仓库/.env
+# 4. 始终创建 .env.example（作为模板和备份）
 ```
 
-### 阶段 2.5：Skills 安装 (Phase 2.5: Skills Installation) ← 新增核心
+### 阶段 2.5：Skills 安装 (Phase 2.5: Skills Installation)
 
 ```bash
-# 安装核心 AI 辅助开发 Skills：
+# 安装完整 AI 辅助开发 Skills（v2.3: 无条件完整）：
 # 1. 运行 scripts/install-skills.sh <target-path>
-# 2. 复制 3 个核心 Skills：
+# 2. 安装 7 个核心 Skills：
 #    - project-init-boilerplate (项目初始化)
-#    - vibe-coding-cn (AI 结对编程方法论)
+#    - vibe-coding-cn (AI 结对编程方法论 + 文档生成)
 #    - skill-creator (Skill 创建工具)
-# 3. (可选) 安装额外 Skills：
-#    - glm-mcp-helper (GLM MCP 配置)
 #    - skill-manager (Skills 生命周期管理)
 #    - skill-evolution-manager (Skills 进化追踪)
+#    - glm-mcp-helper (GLM MCP 配置)
 #    - github-to-skills (GitHub 仓库转 Skill)
 ```
 
@@ -122,8 +132,12 @@ Skills 是 **AI 辅助开发能力的体现**。新项目安装这些 Skills 后
 | Skill | 用途 | 触发短语 |
 |-------|------|----------|
 | project-init-boilerplate | 后续更新 MCP 配置 | "帮我初始化项目" |
-| vibe-coding-cn | AI 结对编程方法论指导 | "vibe coding" |
+| vibe-coding-cn | AI 结对编程方法论 + 文档生成 | "vibe coding" |
 | skill-creator | 创建项目特定的 Skills | "创建一个新 skill" |
+| skill-manager | Skills 生命周期管理 | "管理 skills" |
+| skill-evolution-manager | Skills 进化追踪 | "记录经验" |
+| glm-mcp-helper | GLM MCP 配置 | "配置 GLM MCP" |
+| github-to-skills | GitHub 仓库转 Skill | "仓库转 skill" |
 
 ### 阶段 3：知识库初始化 (Phase 3: Memory Bank Initialization)
 
@@ -153,20 +167,44 @@ Skills 是 **AI 辅助开发能力的体现**。新项目安装这些 Skills 后
 #    - 开发规范和 NPM scripts
 #    - MCP 服务器清单
 #    - Vibe Coding 工作流
-#    - 已安装 Skills 清单 ← 新增
+#    - 已安装 Skills 清单
 # 2. (可选) 生成 .cursorrules (仅当使用 Cursor IDE)
 # 3. 集成 Vibe Coding 工作流
 ```
 
-### 阶段 5：验证检查 (Phase 5: Validation)
+### 阶段 5：文档生成 (Phase 5: Documentation Generation) ← 新增
+
+```bash
+# 使用 vibe-coding-cn 方法论动态生成项目文档：
+# 1. 运行 scripts/generate-docs.py <target-path>
+# 2. 基于项目信息和 MCP 状态生成 5 个核心文档：
+#    - docs/MCP_USAGE_GUIDE.md (基于实际 MCP 配置)
+#    - docs/MCP_BEST_PRACTICES.md (基于 MCP 最佳实践)
+#    - docs/AUTO_DEV_WORKFLOW.md (Vibe Coding 工作流)
+#    - docs/SKILLS_USAGE_GUIDE.md (已安装 Skills 说明)
+#    - docs/TROUBLESHOOTING.md (常见问题)
+# 3. 文档内容基于项目特定信息动态生成
+# 4. 不是直接复制母版仓库的文档
+```
+
+**为什么文档需要动态生成？**
+
+文档内容应该基于**目标项目**的实际状态：
+- MCP 服务器列表和配置
+- 已安装 Skills 及其触发短语
+- 项目特定的技术栈和结构
+- 实际的开发工作流
+
+### 阶段 6：验证检查 (Phase 6: Validation)
 
 ```bash
 # 质量门检查：
 # - [ ] MCP 状态与配置一致
 # - [ ] 文档与实际状态匹配
-# - [ ] Skills 已安装 (3 个核心 Skills) ← 新增
+# - [ ] Skills 已安装 (7 个核心 Skills)
 # - [ ] memory-bank/ 已创建
 # - [ ] CLAUDE.md 已更新 (包含 Skills 清单)
+# - [ ] docs/ 目录已生成 (5 个核心文档)
 # - [ ] 环境变量已配置
 # - [ ] 所有 MCP 已连接
 # - [ ] (可选) Memory MCP 知识图谱已初始化
@@ -349,13 +387,13 @@ say "帮我初始化项目"
 - [ ] 读取现有配置
 - [ ] 对比状态与配置差异
 - [ ] 更新配置文件
-- [ ] 安装核心 Skills (3 个) ← 新增
-- [ ] 生成文档（基于实际状态）
+- [ ] 安装核心 Skills (7 个)
 - [ ] 检测项目类型
 - [ ] 创建 memory-bank/ 目录
 - [ ] 生成 5 个核心文档
 - [ ] 生成 3 个提示词模板
 - [ ] 更新 CLAUDE.md (含 Skills 清单)
+- [ ] 生成 docs/ 目录 (5 个核心文档)
 - [ ] (可选) 生成 .cursorrules
 - [ ] (可选) 初始化 Memory MCP
 - [ ] 验证完整性
@@ -395,50 +433,31 @@ say "验证 MCP 配置"
 say "检查 MCP 文档"
 ```
 
-### 分层初始化选项
+### v2.3 完整初始化模式
 
-**目标**：支持不同场景的初始化需求
+**v2.3 核心原则**：无条件完整初始化
 
-#### 最小模式 (3-5 分钟)
-```bash
-触发: "帮我初始化项目（最小）"
-
-内容：
-- ✅ mcp_config.json
-- ✅ .env.example
-- ✅ Skills (3 个核心) ← 新增
-- ❌ memory-bank/
-- ❌ CLAUDE.md 更新
-- ❌ Memory MCP
-```
-
-#### 标准模式 (10-15 分钟) ← 推荐
 ```bash
 触发: "帮我初始化项目"
 
-内容：
-- ✅ mcp_config.json
-- ✅ .env.example
-- ✅ Skills (3 个核心) ← 新增
-- ✅ memory-bank/ (5 个核心文档)
-- ✅ CLAUDE.md 更新 (含 Skills 清单)
-- ❌ Memory MCP
-```
-
-#### 完整模式 (20-30 分钟)
-```bash
-触发: "帮我初始化项目（完整）"
+执行时间: 20-30 分钟
 
 内容：
-- ✅ mcp_config.json
-- ✅ .env.example
-- ✅ Skills (3 个核心 + 可选 Skills) ← 更新
+- ✅ mcp_config.json (基于实际 MCP 状态)
+- ✅ .env.example (环境变量模板)
+- ✅ Skills (7 个核心 Skills)
 - ✅ memory-bank/ (5 个核心文档 + 3 个提示词)
-- ✅ CLAUDE.md 更新 (含 Skills 清单)
+- ✅ CLAUDE.md (包含 Skills 清单)
+- ✅ docs/ (5 个核心文档，动态生成)
 - ✅ Memory MCP 知识图谱
-- ✅ docs/ (MCP 文档)
 - 🔄 .cursorrules (可选，仅当使用 Cursor IDE)
 ```
+
+**为什么无条件完整？**
+1. **完整性优先**：避免遗漏关键组件
+2. **一致性**：所有项目都有相同的 AI 能力
+3. **简单性**：无需选择模式，减少决策负担
+4. **文档驱动**：文档是项目理解的基础
 
 ## 智能决策流程
 
@@ -724,6 +743,18 @@ Context: 用户刚安装了新 MCP
 ## 维护说明
 
 ### 版本历史
+- **v2.4** (2026-01-24):
+  - ✅ 新增智能环境变量处理 (setup-env.sh)
+  - ✅ 支持三种模式：auto（询问）、with（强制复制）、without（仅模板）
+  - ✅ 自动检测源项目 .env 文件（$HOME/.claude/.env 或母版仓库）
+  - ✅ 始终创建 .env.example 作为模板和备份
+  - ✅ 解决本地开发重复配置环境变量的痛点
+- **v2.3** (2026-01-24):
+  - ✅ 新增 Phase 5: 文档生成 (generate-docs.py)
+  - ✅ Skills 安装从 3 个扩展到 7 个 (无条件完整)
+  - ✅ 去除分层初始化模式，简化为单一完整模式
+  - ✅ 文档基于项目信息动态生成，而非复制母版仓库
+  - ✅ 确保新项目具备完整的 AI 辅助开发能力
 - **v2.2** (2026-01-24):
   - ✅ 新增 Phase 2.5: Skills 安装 (install-skills.sh)
   - ✅ 复制 3 个核心 Skills 到新项目
@@ -766,7 +797,7 @@ Context: 用户刚安装了新 MCP
 ---
 
 **最后更新**: 2026-01-24
-**版本**: v2.2
+**版本**: v2.4
 **仓库**: https://github.com/leon30083/claude-dev-skills
 
 ## User-Learned Best Practices & Constraints
@@ -777,6 +808,8 @@ Context: 用户刚安装了新 MCP
 - 用户希望在初始化时就建立 Vibe Coding 工作流
 - **母版仓库的 Skills 是 AI 辅助开发能力的体现，新项目必须安装** (v2.2)
 - **Skills 安装是项目初始化的核心环节，不是可选功能** (v2.2)
+- **docs/ 文档应该基于项目信息动态生成，而非直接复制母版仓库** (v2.3)
+- **无条件完整初始化，避免遗漏关键组件** (v2.3)
 
 ### Known Fixes
 
@@ -785,12 +818,17 @@ Context: 用户刚安装了新 MCP
 - **原计划遗漏了 Skills 安装步骤，这是重大错误** (v2.2)
 - **添加 Phase 2.5: Skills Installation，创建 install-skills.sh 脚本** (v2.2)
 - **确保 3 个核心 Skills (project-init-boilerplate, vibe-coding-cn, skill-creator) 被安装** (v2.2)
+- **目标仓库缺失了 docs/ 目录，Skills 只复制了 3/7 个** (v2.3)
+- **添加 Phase 5: 文档生成，创建 generate-docs.py 脚本** (v2.3)
+- **确保 7 个 Skills 全部安装，无条件完整初始化** (v2.3)
 
-### Critical Workflow Reminder (v2.2)
+### Critical Workflow Reminder (v2.3)
 
 在初始化新项目时，始终记住完整流程：
 1. 检查 MCP 状态
 2. 同步配置
-3. **安装 Skills (核心能力传递)**
-4. 生成文档
-5. 验证完整性
+3. **安装 7 个 Skills (完整能力传递)**
+4. 初始化知识库 (memory-bank/)
+5. 生成开发规范 (CLAUDE.md)
+6. **生成项目文档 (docs/)**
+7. 验证完整性
