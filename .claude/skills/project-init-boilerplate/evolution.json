@@ -5,7 +5,8 @@
     "母版仓库的 Skills 是 AI 辅助开发能力的体现，新项目必须安装 (v2.2)",
     "Skills 安装是项目初始化的核心环节，不是可选功能 (v2.2)",
     "docs/ 文档应该基于项目信息动态生成，而非直接复制母版仓库 (v2.3)",
-    "无条件完整初始化，避免遗漏关键组件 (v2.3)"
+    "无条件完整初始化，避免遗漏关键组件 (v2.3)",
+    "社区技能扩展了项目初始化的能力边界 (v2.5)"
   ],
   "fixes": [
     "所有示例中的敏感信息必须使用明显占位符（如 ghp_xxxxxxxxxxxxxxxxxxxx）",
@@ -17,8 +18,23 @@
     "添加 Phase 5: 文档生成，创建 generate-docs.py 脚本 (v2.3)",
     "确保 7 个 Skills 全部安装，无条件完整初始化 (v2.3)"
   ],
-  "custom_prompts": "在初始化新项目时，始终记住：1) 检查 MCP 状态 2) 同步配置 3) 安装 7 个 Skills 4) 初始化知识库 5) 生成开发规范 6) 生成文档 7) 验证完整性",
+  "custom_prompts": "在初始化新项目时，始终记住：1) 检查 MCP 状态 2) 同步配置 3) 安装 7 个 Skills 4) 初始化知识库 5) 生成开发规范 6) 生成文档 7) 集成技能市场 8) 验证完整性",
   "version_history": [
+    {
+      "version": "v2.5",
+      "date": "2026-01-24",
+      "changes": [
+        "新增 Phase 7: 技能市场集成 (skills-market.sh)",
+        "集成 skills.sh API（12,000+ 技能库）",
+        "新增技能推荐功能（基于项目类型）",
+        "新增 add-skill CLI 集成 (install-community-skill.sh)",
+        "新增技能打包工具 (package-skill.sh)",
+        "新增技能格式验证 (validate-skill.sh)",
+        "新增安全安装逻辑 (secure-install.sh)",
+        "支持 Vercel 官方技能安装",
+        "新增触发短语：检查技能市场、安装热门技能、推荐 React 技能"
+      ]
+    },
     {
       "version": "v2.4",
       "date": "2026-01-24",

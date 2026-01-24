@@ -72,6 +72,9 @@ claude mcp list
 - "检查 MCP 状态"
 - "同步 MCP 文档"
 - "更新 MCP 配置"
+- "检查技能市场" ← 新增 v2.5
+- "安装热门技能" ← 新增 v2.5
+- "推荐 React 技能" ← 新增 v2.5
 
 ## 核心工作流程
 
@@ -209,6 +212,40 @@ Skills 是 **AI 辅助开发能力的体现**。新项目安装这些 Skills 后
 # - [ ] 所有 MCP 已连接
 # - [ ] (可选) Memory MCP 知识图谱已初始化
 ```
+
+### 阶段 7：技能市场集成 (Phase 7: Skills Marketplace Integration) ← 新增 v2.5
+
+```bash
+# 集成 skills.sh 技能市场，安装社区技能：
+# 1. 运行 scripts/skills-market.sh <target-path> recommend
+# 2. 基于项目类型推荐相关技能
+# 3. 使用 add-skill CLI 安装 Vercel 官方技能
+# 4. 可选：从 skills.sh 排行榜安装热门技能
+```
+
+**触发方式**：
+```bash
+"检查技能市场"          # 显示技能排行榜和推荐
+"安装热门技能"          # 从 skills.sh 安装热门技能
+"推荐 React 技能"       # 获取 React 相关技能推荐
+"安装 vercel-react-best-practices 技能"  # 安装特定技能
+```
+
+**安装的社区技能**（基于项目类型）：
+
+| 项目类型 | 推荐技能 | 触发短语 |
+|---------|---------|----------|
+| Next.js | vercel-react-best-practices | "Review performance" |
+| Next.js | web-design-guidelines | "Review my UI" |
+| Next.js | vercel-deploy-claimable | "Deploy my app" |
+| React | vercel-react-best-practices | "Review performance" |
+| 通用 | web-design-guidelines | "Review my UI" |
+
+**技能市场功能**：
+- 📊 获取 skills.sh 排行榜（12,000+ 技能库）
+- 🎯 智能推荐（基于项目类型）
+- 📦 一键安装（使用 add-skill CLI）
+- 🔄 跨 Agent 支持（Claude Code, Cursor, Codex）
 
 ---
 
@@ -396,6 +433,8 @@ say "帮我初始化项目"
 - [ ] 生成 docs/ 目录 (5 个核心文档)
 - [ ] (可选) 生成 .cursorrules
 - [ ] (可选) 初始化 Memory MCP
+- [ ] (新增 v2.5) 集成技能市场
+- [ ] (新增 v2.5) 安装推荐社区技能
 - [ ] 验证完整性
 - [ ] 创建 Git 提交
 ```
@@ -433,14 +472,14 @@ say "验证 MCP 配置"
 say "检查 MCP 文档"
 ```
 
-### v2.3 完整初始化模式
+### v2.5 完整初始化模式
 
-**v2.3 核心原则**：无条件完整初始化
+**v2.5 核心原则**：无条件完整初始化 + 技能市场集成
 
 ```bash
 触发: "帮我初始化项目"
 
-执行时间: 20-30 分钟
+执行时间: 25-35 分钟
 
 内容：
 - ✅ mcp_config.json (基于实际 MCP 状态)
@@ -451,6 +490,8 @@ say "检查 MCP 文档"
 - ✅ docs/ (5 个核心文档，动态生成)
 - ✅ Memory MCP 知识图谱
 - 🔄 .cursorrules (可选，仅当使用 Cursor IDE)
+- ✅ (v2.5 新增) 技能市场集成
+- ✅ (v2.5 新增) 社区技能推荐和安装
 ```
 
 **为什么无条件完整？**
@@ -743,6 +784,16 @@ Context: 用户刚安装了新 MCP
 ## 维护说明
 
 ### 版本历史
+- **v2.5** (2026-01-24):
+  - ✅ 新增 Phase 7: 技能市场集成 (skills-market.sh)
+  - ✅ 集成 skills.sh API（12,000+ 技能库）
+  - ✅ 新增技能推荐功能（基于项目类型）
+  - ✅ 新增 add-skill CLI 集成 (install-community-skill.sh)
+  - ✅ 新增技能打包工具 (package-skill.sh)
+  - ✅ 新增技能格式验证 (validate-skill.sh)
+  - ✅ 新增安全安装逻辑 (secure-install.sh)
+  - ✅ 支持 Vercel 官方技能安装
+  - ✅ 新增触发短语：检查技能市场、安装热门技能、推荐 React 技能
 - **v2.4** (2026-01-24):
   - ✅ 新增智能环境变量处理 (setup-env.sh)
   - ✅ 支持三种模式：auto（询问）、with（强制复制）、without（仅模板）
@@ -789,15 +840,22 @@ Context: 用户刚安装了新 MCP
 - `references/quality-checklist.md` - 质量检查清单
 - `scripts/setup-mcp.sh` - MCP 配置脚本
 - `scripts/init-knowledge-base.sh` - 知识库初始化脚本
-- `scripts/install-skills.sh` - Skills 安装脚本 ← 新增
+- `scripts/install-skills.sh` - Skills 安装脚本
+- `scripts/setup-env.sh` - 环境变量配置脚本
 - `scripts/detect-project-type.py` - 项目类型检测
 - `scripts/generate-memory-bank.py` - Memory Bank 生成
 - `scripts/init-memory-mcp.py` - Memory MCP 初始化
+- `scripts/generate-docs.py` - 文档生成脚本
+- `scripts/skills-market.sh` - 技能市场集成 ← 新增 v2.5
+- `scripts/install-community-skill.sh` - 社区技能安装 ← 新增 v2.5
+- `scripts/package-skill.sh` - 技能打包工具 ← 新增 v2.5
+- `scripts/validate-skill.sh` - 技能格式验证 ← 新增 v2.5
+- `scripts/secure-install.sh` - 安全安装逻辑 ← 新增 v2.5
 
 ---
 
 **最后更新**: 2026-01-24
-**版本**: v2.4
+**版本**: v2.5
 **仓库**: https://github.com/leon30083/claude-dev-skills
 
 ## User-Learned Best Practices & Constraints
