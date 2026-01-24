@@ -99,6 +99,32 @@ cat .claude/mcp_config.json
 # - 验证配置：如果状态与配置一致
 ```
 
+### 阶段 2.5：Skills 安装 (Phase 2.5: Skills Installation) ← 新增核心
+
+```bash
+# 安装核心 AI 辅助开发 Skills：
+# 1. 运行 scripts/install-skills.sh <target-path>
+# 2. 复制 3 个核心 Skills：
+#    - project-init-boilerplate (项目初始化)
+#    - vibe-coding-cn (AI 结对编程方法论)
+#    - skill-creator (Skill 创建工具)
+# 3. (可选) 安装额外 Skills：
+#    - glm-mcp-helper (GLM MCP 配置)
+#    - skill-manager (Skills 生命周期管理)
+#    - skill-evolution-manager (Skills 进化追踪)
+#    - github-to-skills (GitHub 仓库转 Skill)
+```
+
+**为什么需要 Skills？**
+
+Skills 是 **AI 辅助开发能力的体现**。新项目安装这些 Skills 后：
+
+| Skill | 用途 | 触发短语 |
+|-------|------|----------|
+| project-init-boilerplate | 后续更新 MCP 配置 | "帮我初始化项目" |
+| vibe-coding-cn | AI 结对编程方法论指导 | "vibe coding" |
+| skill-creator | 创建项目特定的 Skills | "创建一个新 skill" |
+
 ### 阶段 3：知识库初始化 (Phase 3: Memory Bank Initialization)
 
 ```bash
@@ -127,6 +153,7 @@ cat .claude/mcp_config.json
 #    - 开发规范和 NPM scripts
 #    - MCP 服务器清单
 #    - Vibe Coding 工作流
+#    - 已安装 Skills 清单 ← 新增
 # 2. (可选) 生成 .cursorrules (仅当使用 Cursor IDE)
 # 3. 集成 Vibe Coding 工作流
 ```
@@ -137,8 +164,9 @@ cat .claude/mcp_config.json
 # 质量门检查：
 # - [ ] MCP 状态与配置一致
 # - [ ] 文档与实际状态匹配
+# - [ ] Skills 已安装 (3 个核心 Skills) ← 新增
 # - [ ] memory-bank/ 已创建
-# - [ ] CLAUDE.md 已更新
+# - [ ] CLAUDE.md 已更新 (包含 Skills 清单)
 # - [ ] 环境变量已配置
 # - [ ] 所有 MCP 已连接
 # - [ ] (可选) Memory MCP 知识图谱已初始化
@@ -309,8 +337,9 @@ say "帮我初始化项目"
 # 2. 分析项目结构
 # 3. 对比配置与状态
 # 4. 生成/更新配置
-# 5. 生成文档（基于实际状态）
-# 6. 验证完整性
+# 5. 安装核心 Skills ← 新增
+# 6. 生成文档（基于实际状态）
+# 7. 验证完整性
 ```
 
 **检查清单**：
@@ -320,12 +349,13 @@ say "帮我初始化项目"
 - [ ] 读取现有配置
 - [ ] 对比状态与配置差异
 - [ ] 更新配置文件
+- [ ] 安装核心 Skills (3 个) ← 新增
 - [ ] 生成文档（基于实际状态）
 - [ ] 检测项目类型
 - [ ] 创建 memory-bank/ 目录
 - [ ] 生成 5 个核心文档
 - [ ] 生成 3 个提示词模板
-- [ ] 更新 CLAUDE.md
+- [ ] 更新 CLAUDE.md (含 Skills 清单)
 - [ ] (可选) 生成 .cursorrules
 - [ ] (可选) 初始化 Memory MCP
 - [ ] 验证完整性
@@ -376,6 +406,7 @@ say "检查 MCP 文档"
 内容：
 - ✅ mcp_config.json
 - ✅ .env.example
+- ✅ Skills (3 个核心) ← 新增
 - ❌ memory-bank/
 - ❌ CLAUDE.md 更新
 - ❌ Memory MCP
@@ -388,8 +419,9 @@ say "检查 MCP 文档"
 内容：
 - ✅ mcp_config.json
 - ✅ .env.example
+- ✅ Skills (3 个核心) ← 新增
 - ✅ memory-bank/ (5 个核心文档)
-- ✅ CLAUDE.md 更新
+- ✅ CLAUDE.md 更新 (含 Skills 清单)
 - ❌ Memory MCP
 ```
 
@@ -400,8 +432,9 @@ say "检查 MCP 文档"
 内容：
 - ✅ mcp_config.json
 - ✅ .env.example
+- ✅ Skills (3 个核心 + 可选 Skills) ← 更新
 - ✅ memory-bank/ (5 个核心文档 + 3 个提示词)
-- ✅ CLAUDE.md 更新
+- ✅ CLAUDE.md 更新 (含 Skills 清单)
 - ✅ Memory MCP 知识图谱
 - ✅ docs/ (MCP 文档)
 - 🔄 .cursorrules (可选，仅当使用 Cursor IDE)
@@ -691,6 +724,12 @@ Context: 用户刚安装了新 MCP
 ## 维护说明
 
 ### 版本历史
+- **v2.2** (2026-01-24):
+  - ✅ 新增 Phase 2.5: Skills 安装 (install-skills.sh)
+  - ✅ 复制 3 个核心 Skills 到新项目
+  - ✅ 更新所有初始化检查清单
+  - ✅ CLAUDE.md 包含已安装 Skills 清单
+  - ✅ 确保新项目具备 AI 辅助开发能力
 - **v2.1** (2026-01-23):
   - ✅ 新增 Phase 3: 知识库初始化 (memory-bank/)
   - ✅ 新增 Phase 4: 开发规范生成 (CLAUDE.md)
@@ -719,11 +758,15 @@ Context: 用户刚安装了新 MCP
 - `references/quality-checklist.md` - 质量检查清单
 - `scripts/setup-mcp.sh` - MCP 配置脚本
 - `scripts/init-knowledge-base.sh` - 知识库初始化脚本
+- `scripts/install-skills.sh` - Skills 安装脚本 ← 新增
+- `scripts/detect-project-type.py` - 项目类型检测
+- `scripts/generate-memory-bank.py` - Memory Bank 生成
+- `scripts/init-memory-mcp.py` - Memory MCP 初始化
 
 ---
 
-**最后更新**: 2026-01-23
-**版本**: v2.0
+**最后更新**: 2026-01-24
+**版本**: v2.2
 **仓库**: https://github.com/leon30083/claude-dev-skills
 
 ## User-Learned Best Practices & Constraints
@@ -732,8 +775,22 @@ Context: 用户刚安装了新 MCP
 
 - 前置条件检查非常重要，需要明确的验证方式和解决方案
 - 用户希望在初始化时就建立 Vibe Coding 工作流
+- **母版仓库的 Skills 是 AI 辅助开发能力的体现，新项目必须安装** (v2.2)
+- **Skills 安装是项目初始化的核心环节，不是可选功能** (v2.2)
 
 ### Known Fixes
 
 - 所有示例中的敏感信息必须使用明显占位符（如 ghp_xxxxxxxxxxxxxxxxxxxx）
 - Windows 下诊断脚本需要使用 ASCII 符号替代 Unicode
+- **原计划遗漏了 Skills 安装步骤，这是重大错误** (v2.2)
+- **添加 Phase 2.5: Skills Installation，创建 install-skills.sh 脚本** (v2.2)
+- **确保 3 个核心 Skills (project-init-boilerplate, vibe-coding-cn, skill-creator) 被安装** (v2.2)
+
+### Critical Workflow Reminder (v2.2)
+
+在初始化新项目时，始终记住完整流程：
+1. 检查 MCP 状态
+2. 同步配置
+3. **安装 Skills (核心能力传递)**
+4. 生成文档
+5. 验证完整性

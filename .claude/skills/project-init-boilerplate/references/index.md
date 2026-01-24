@@ -11,7 +11,8 @@ This directory contains detailed reference materials for the Project Init Boiler
 | [mcp-servers.md](./mcp-servers.md) | Complete MCP server configuration guide for all 10 servers | ~800 |
 | [documentation.md](./documentation.md) | Documentation generation templates and patterns | ~600 |
 | [knowledge-base.md](./knowledge-base.md) | Memory MCP knowledge base initialization guide | ~500 |
-| [quality-checklist.md](./quality-checklist.md) | Quality gate checklist for validation | ~400 |
+| [quality-checklist.md](./quality-checklist.md) | Quality gate checklist for validation (v2.2: Skills checks) | ~450 |
+| [skills-installation-lesson.md](./skills-installation-lesson.md) | Skills installation feature experience summary (NEW v2.2) | ~200 |
 | [skill-authoring.md](./skill-authoring.md) | Skill creation best practices and guidelines | ~300 |
 
 ## Quick Navigation
@@ -143,4 +144,4 @@ Located in `../assets/`:
 
 These references are maintained alongside the SKILL.md file. When updating the skill, review and update these documents accordingly.
 
-**Last Updated**: 2026-01-21
+**Last Updated**: 2026-01-24 (v2.2: Added Skills Installation)

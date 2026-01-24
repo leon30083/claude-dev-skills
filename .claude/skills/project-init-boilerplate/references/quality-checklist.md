@@ -257,6 +257,39 @@ say "打开 App.tsx, Desktop.tsx 的详细信息"
 
 ## Development Standards
 
+### Skills Installation ← 新增
+
+- [ ] `.claude/skills/` directory exists
+- [ ] **Core Skills** installed (3 required):
+  - [ ] `project-init-boilerplate` - 项目初始化
+  - [ ] `vibe-coding-cn` - AI 结对编程方法论
+  - [ ] `skill-creator` - Skill 创建工具
+- [ ] Each skill has `SKILL.md` file
+- [ ] Skills are functional (can be triggered)
+
+### Optional Skills
+
+- [ ] `glm-mcp-helper` - GLM MCP 配置助手
+- [ ] `skill-manager` - Skills 生命周期管理
+- [ ] `skill-evolution-manager` - Skills 进化追踪
+- [ ] `github-to-skills` - GitHub 仓库转 Skill
+
+### Verification
+
+```bash
+# Test skills are installed
+ls -la .claude/skills/
+
+# Expected output includes:
+# project-init-boilerplate/
+# vibe-coding-cn/
+# skill-creator/
+
+# Test skill functionality
+say "帮我初始化项目"  # Should trigger project-init-boilerplate
+say "vibe coding"      # Should trigger vibe-coding-cn
+```
+
 ### .cursorrules
 
 - [ ] File exists or updated
@@ -273,6 +306,10 @@ say "打开 App.tsx, Desktop.tsx 的详细信息"
 - [ ] Architecture described
 - [ ] Key directories listed
 - [ ] Common tasks documented
+- [ ] **Skills section included** ← 新增
+  - [ ] Lists installed core skills
+  - [ ] Includes trigger phrases for each skill
+  - [ ] Documents skill purposes
 
 ### Optional Standards
 
@@ -334,6 +371,14 @@ say "MCP 怎么使用?"
 # Test 4: Knowledge query
 say "搜索 Canvas 相关的实体"
 # Expected: Canvas and related entities returned
+
+# Test 5: Skills query ← 新增
+say "有哪些可用的 Skills?"
+# Expected: List of installed skills with trigger phrases
+
+# Test 6: Skill functionality ← 新增
+say "帮我初始化项目"
+# Expected: project-init-boilerplate skill triggered
 ```
 
 ### Quality Criteria
@@ -343,6 +388,7 @@ say "搜索 Canvas 相关的实体"
 | **MCP Config** | All servers valid, essential servers working |
 | **Documentation** | All 3 core docs exist, ~2000+ lines total |
 | **Knowledge Base** | 10+ entities, 5+ relationships |
+| **Skills** | 3 core skills installed and functional ← 新增 |
 | **Environment** | .env.example provided, tokens documented |
 | **Git** | Clean initial commit, proper message |
 
@@ -350,6 +396,10 @@ say "搜索 Canvas 相关的实体"
 
 - [ ] All MCP servers validated
 - [ ] Documentation complete and reviewed
+- [ ] **Core Skills installed (3/3)** ← 新增
+  - [ ] project-init-boilerplate
+  - [ ] vibe-coding-cn
+  - [ ] skill-creator
 - [ ] Knowledge base initialized
 - [ ] Environment variables documented
 - [ ] Development standards in place
@@ -369,6 +419,8 @@ say "搜索 Canvas 相关的实体"
 | JSON parse error | Validate `mcp_config.json` syntax |
 | Missing docs | Run documentation generation |
 | Empty knowledge base | Run initialization workflow |
+| Skills not found | Run `scripts/install-skills.sh <project-path>` ← 新增 |
+| Skill not triggering | Verify `SKILL.md` exists and has proper frontmatter ← 新增 |
 
 ### Getting Help
 
@@ -381,6 +433,14 @@ say "重新运行项目初始化，只配置缺少的部分"
 
 # Generate missing docs
 say "生成缺失的文档"
+
+# Install/verify Skills ← 新增
+say "安装核心 Skills 到项目"
+bash .claude/skills/project-init-boilerplate/scripts/install-skills.sh .
+
+# List installed Skills ← 新增
+say "列出已安装的 Skills"
+ls -la .claude/skills/
 ```
 
 ---
@@ -410,6 +470,18 @@ for doc in "${docs[@]}"; do
   fi
 done
 
+# Skills ← 新增
+skills=("project-init-boilerplate" "vibe-coding-cn" "skill-creator")
+echo ""
+echo "Core Skills:"
+for skill in "${skills[@]}"; do
+  if [ -f ".claude/skills/$skill/SKILL.md" ]; then
+    echo "✓ $skill installed"
+  else
+    echo "✗ $skill missing"
+  fi
+done
+
 # Environment
 if [ -f ".env.example" ]; then
   echo "✓ .env.example exists"
@@ -422,4 +494,4 @@ echo "Validation complete"
 
 ---
 
-**Last Updated**: 2026-01-21
+**Last Updated**: 2026-01-24 (v2.2: Added Skills Installation checks)

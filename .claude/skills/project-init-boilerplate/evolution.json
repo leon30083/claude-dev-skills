@@ -1,12 +1,17 @@
 {
   "preferences": [
     "前置条件检查非常重要，需要明确的验证方式和解决方案",
-    "用户希望在初始化时就建立 Vibe Coding 工作流"
+    "用户希望在初始化时就建立 Vibe Coding 工作流",
+    "母版仓库的 Skills 是 AI 辅助开发能力的体现，新项目必须安装",
+    "Skills 安装是项目初始化的核心环节，不是可选功能"
   ],
   "fixes": [
     "所有示例中的敏感信息必须使用明显占位符（如 ghp_xxxxxxxxxxxxxxxxxxxx）",
-    "Windows 下诊断脚本需要使用 ASCII 符号替代 Unicode"
+    "Windows 下诊断脚本需要使用 ASCII 符号替代 Unicode",
+    "原计划遗漏了 Skills 安装步骤，这是重大错误 (v2.2)",
+    "添加 Phase 2.5: Skills Installation，创建 install-skills.sh 脚本 (v2.2)",
+    "确保 3 个核心 Skills (project-init-boilerplate, vibe-coding-cn, skill-creator) 被安装 (v2.2)"
   ],
-  "custom_prompts": "",
-  "updated_at": "2026-01-23"
+  "custom_prompts": "在初始化新项目时，始终记住：1) 检查 MCP 状态 2) 同步配置 3) 安装 Skills 4) 生成文档 5) 验证完整性",
+  "updated_at": "2026-01-24"
 }
