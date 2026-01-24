@@ -1,20 +1,31 @@
 # Project Init
 
-> AI 辅助开发 Skills 套装 - 快速初始化生产级项目
+> 🚀 AI 辅助开发 Skills 套装 - 一键初始化生产级项目
+
+[![Version](https://img.shields.io/badge/version-2.4.0-blue.svg)](https://github.com/leon30083/project-init)
+[![License](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
 
 ## 简介
 
-这是一个独立的 Skills 仓库，包含经过实战验证的 Claude Code Skills，帮助您快速建立 AI 辅助开发环境。
+这是一个经过实战验证的 Claude Code Skills 集合，帮助您**一键建立完整的 AI 辅助开发环境**。
 
-### 包含的 Skills
+✨ **核心特性**：
+- 🎯 **一键初始化** - 自动配置 MCP、Skills、文档、知识库
+- 📚 **智能文档生成** - 基于项目信息动态生成文档
+- 🔐 **环境变量管理** - 智能检测并复制配置
+- 🧠 **Vibe Coding 方法论** - 规划驱动的 AI 结对编程
 
-| Skill | 描述 | 用途 |
-|-------|------|------|
-| **project-init-boilerplate** | 项目初始化标准流程 | 快速建立完整的 AI 辅助开发体系 |
+## 包含的 Skills（7 个）
+
+| Skill | 描述 | 核心功能 |
+|-------|------|----------|
+| **project-init-boilerplate** | 项目初始化标准流程 | MCP 配置、Skills 安装、文档生成、知识库 |
+| **vibe-coding-cn** | AI 结对编程方法论 | 规划驱动、文档即上下文、增量迭代 |
 | **skill-creator** | Skill 创建工具 | 创建符合官方最佳实践的 Skills |
-| **github-to-skills** | GitHub 仓库转换工厂 | 将 GitHub 项目自动化转换为 Skill |
-| **skill-manager** | Skills 生命周期管理 | 查询、更新、删除 Skills |
+| **skill-manager** | Skills 生命周期管理 | 批量扫描、检查更新、引导升级 |
 | **skill-evolution-manager** | 经验迭代管理 | 从使用中学习，让 Skills 自我进化 |
+| **glm-mcp-helper** | GLM MCP 配置助手 | 网络搜索、网页提取、视觉理解 |
+| **github-to-skills** | GitHub 仓库转换工厂 | 将 GitHub 项目自动化转换为 Skill |
 
 ## 快速开始
 
@@ -33,50 +44,213 @@ curl -sSL https://raw.githubusercontent.com/leon30083/project-init/main/install.
 
 ## 使用示例
 
-### 初始化新项目
+### 初始化新项目（三种模式）
 
 ```bash
-# 在空白新项目中
+# 模式 1: 智能模式（询问是否复制 .env）
 say "帮我初始化项目"
+
+# 模式 2: 包含环境变量（本地开发推荐）
+say "帮我初始化项目（包含 .env）"
+
+# 模式 3: 不含环境变量（团队协作推荐）
+say "帮我初始化项目（不含 .env）"
 ```
 
-AI 将自动：
-1. 分析项目结构
-2. 配置 MCP 服务器
-3. 生成项目文档
-4. 初始化知识库
-5. 配置开发规范
+### AI 将自动完成
+
+1. ✅ **检测 MCP 状态** - 分析已连接的 MCP 服务器
+2. ✅ **同步配置文件** - 生成 mcp_config.json 和 .env.example
+3. ✅ **安装 7 个 Skills** - 无条件完整安装所有核心 Skills
+4. ✅ **初始化知识库** - 创建 memory-bank/（5 个文档 + 3 个提示词）
+5. ✅ **生成开发规范** - 创建 CLAUDE.md
+6. ✅ **生成项目文档** - 动态生成 docs/（5 个核心文档）
+7. ✅ **环境变量处理** - 智能复制或创建 .env 模板
 
 ### 创建新 Skill
 
 ```bash
-# 使用 skill-creator 创建新 Skill
 say "创建一个新 skill"
+```
+
+## 完整初始化流程
+
+```
+新项目空仓库
+    ↓
+Phase 1: 状态检测
+    ├─ 检查 MCP 实际状态
+    ├─ 读取现有配置
+    └─ 分析项目类型
+    ↓
+Phase 2: 配置同步
+    ├─ 创建 mcp_config.json（基于实际 MCP）
+    ├─ 创建 .env.example
+    └─ 智能环境变量处理（v2.4）
+    ↓
+Phase 2.5: Skills 安装
+    └─ 安装 7 个核心 Skills
+    ↓
+Phase 3: 知识库初始化
+    ├─ 创建 memory-bank/ 目录
+    ├─ 生成 5 个核心文档
+    └─ 生成 3 个提示词模板
+    ↓
+Phase 4: 开发规范生成
+    ├─ 更新 CLAUDE.md
+    └─ 集成 Vibe Coding 工作流
+    ↓
+Phase 5: 文档生成 ← 新增 v2.3
+    └─ 动态生成 docs/（5 个文档）
+    ↓
+Phase 6: 验证检查
+    └─ 验证所有组件完整性
+```
+
+## 项目结构
+
+初始化后的完整项目结构：
+
+```
+your-project/
+├── .claude/
+│   ├── mcp_config.json          # 10 个 MCP 服务器配置
+│   └── skills/                  # 7 个核心 Skills
+│       ├── project-init-boilerplate/
+│       ├── vibe-coding-cn/
+│       ├── skill-creator/
+│       ├── skill-manager/
+│       ├── skill-evolution-manager/
+│       ├── glm-mcp-helper/
+│       └── github-to-skills/
+├── memory-bank/                 # 项目知识库
+│   ├── prd.md                   # 产品需求文档
+│   ├── tech-stack.md            # 技术栈文档
+│   ├── implementation-plan.md   # 实施计划
+│   ├── progress.md              # 进度记录
+│   ├── architecture.md          # 架构文档
+│   └── prompts/                 # 提示词模板
+│       ├── initial.md
+│       ├── implementation.md
+│       └── debug.md
+├── docs/                        # 项目文档（动态生成）
+│   ├── MCP_USAGE_GUIDE.md       # MCP 使用指南
+│   ├── MCP_BEST_PRACTICES.md    # MCP 最佳实践
+│   ├── AUTO_DEV_WORKFLOW.md     # AI 辅助开发工作流
+│   ├── SKILLS_USAGE_GUIDE.md    # Skills 使用指南
+│   └── TROUBLESHOOTING.md       # 故障排除
+├── CLAUDE.md                    # 项目开发规范
+└── .env.example                 # 环境变量模板
 ```
 
 ## Skills 详细说明
 
-### project-init-boilerplate
+### project-init-boilerplate（v2.4）
 
-将任意空仓库转换为生产就绪的 AI 辅助开发环境：
+**一键初始化生产级 AI 辅助开发环境**
 
-- **10 个 MCP 服务器配置**（Memory, GitHub, Context7 等）
-- **完整文档体系**（2000+ 行）
-- **Memory MCP 知识库初始化**
-- **开发规范配置**（.cursorrules, CLAUDE.md）
+**核心功能**：
+- ✅ 10 个 MCP 服务器配置
+- ✅ 7 个核心 Skills 安装
+- ✅ 动态文档生成（5 个文档）
+- ✅ 知识库初始化
+- ✅ 环境变量智能处理
 
-详见：[project-init-boilerplate/README.md](./project-init-boilerplate/README.md)
+**触发短语**：
+- `帮我初始化项目` - 智能模式
+- `帮我初始化项目（包含 .env）` - 强制复制环境变量
+- `帮我初始化项目（不含 .env）` - 只创建模板
+
+**版本**: v2.4
+
+---
+
+### vibe-coding-cn
+
+**Vibe Coding 方法论 - AI 结对编程的终极工作方式**
+
+**核心理念**：
+> "规划就是一切。谨慎让 AI 自主规划，否则代码库会变成无法管理的乱麻。"
+
+**三要素**：
+1. **规划驱动** - 先结构，后代码
+2. **上下文固定** - 文档即上下文
+3. **AI 结对执行** - 凡是 AI 能做的，就不要人工做
+
+**道·法·术**：
+- **道**：奥卡姆剃刀、帕累托法则、先结构后代码
+- **法**：能抄不写（Glue Coding）、接口先行、一次只改一个模块
+- **术**：明确边界、预期 vs 实际、代码一多就切会话
+
+**触发短语**：
+- `vibe coding`
+- `AI结对编程`
+- `规划驱动开发`
+
+---
 
 ### skill-creator
 
-交互式 Skill 创建指南，确保新 Skills 符合官方最佳实践：
+**创建符合官方最佳实践的 Skills**
 
-- Privacy 和路径引用检查
-- Versioning 规则
-- Writing Style 要求
-- Progressive Disclosure 原则
+**核心功能**：
+- 生成 SKILL.md 模板
+- Privacy 检查
+- 安全扫描
+- 打包和验证
 
-详见：[skill-creator/README.md](./skill-creator/README.md)
+**触发短语**：
+- `创建一个新 skill`
+
+---
+
+### skill-manager
+
+**Skills 生命周期管理**
+
+**核心功能**：
+- 批量扫描本地 Skills
+- 检查 GitHub 更新
+- 引导式升级流程
+- 删除过时 Skills
+
+**触发短语**：
+- `管理 skills`
+- `检查 skills 更新`
+
+---
+
+### skill-evolution-manager
+
+**Skills 进化中枢**
+
+**核心理念**：
+> "从对话中学习，让 Skills 持续进化"
+
+**工作流**：
+1. 用户反馈 → 提取经验
+2. 写入 evolution.json
+3. 自动缝合到 SKILL.md
+4. Skill 更新后自动恢复经验
+
+**触发短语**：
+- `记录经验`
+- `优化 skill`
+- `复盘一下`
+
+---
+
+### glm-mcp-helper
+
+**智谱 GLM MCP 配置助手**
+
+**支持的 MCP**：
+- Web Search Prime - 网络搜索
+- Web Reader - 网页提取
+- Visual Understanding - 图像/视频理解
+
+**触发短语**：
+- `配置 GLM MCP`
 
 ---
 
@@ -84,139 +258,115 @@ say "创建一个新 skill"
 
 **GitHub 仓库自动化转换工厂**
 
-将任意 GitHub 项目一键转换为 Claude Code Skill：
+**核心功能**：
+- 自动获取仓库元数据
+- 生成标准 Skill 结构
+- 注入追踪字段
 
-- **自动获取**：抓取仓库元数据（描述、README、最新提交哈希）
-- **标准结构**：生成符合规范的 Skill 目录结构
-- **元数据注入**：自动添加 `github_url`、`github_hash`、`version` 等追踪字段
-- **Wrapper 生成**：创建调用工具的包装脚本
-
-**触发方式**：
-```
-/GitHub-to-skills <github_url>
-或 "Package this repo into a skill: <url>"
-```
-
-**输出示例**：
-```yaml
----
-github_url: https://github.com/owner/repo
-github_hash: abc123def456
-version: 2.1.0
-created_at: 2026-01-23
----
-```
-
-### skill-manager
-
-**Skills 生命周期管理工具**
-
-维护你的 GitHub-based Skills 库：
-
-- **审计**：扫描本地 Skills 目录，识别有 `github_url` 的 Skills
-- **检查**：对比本地哈希与远程最新提交，检测过时 Skills
-- **更新**：结构化更新流程，智能合并新功能和修复
-- **清单管理**：列出所有 Skills，支持删除操作
-
-**触发方式**：
-```
-/skill-manager check  - 检查更新
-/skill-manager list    - 列出所有 Skills
-/skill-manager delete <name>  - 删除 Skill
-```
-
-**依赖**：依赖 `github-to-skills` 注入的元数据（`github_url`、`github_hash`）
-
-### skill-evolution-manager
-
-**Skills 进化中枢**
-
-从对话中学习，让 Skills 持续进化：
-
-- **复盘诊断**：分析对话中被调用 Skill 的表现
-- **经验提取**：将用户反馈转化为结构化的 `evolution.json`
-- **智能缝合**：自动将经验写入 SKILL.md，确保持久化
-- **跨版本对齐**：Skill 更新后自动恢复经验
-
-**evolution.json 格式**：
-```json
-{
-  "preferences": ["用户偏好1", "用户偏好2"],
-  "fixes": ["已知问题修复"],
-  "custom_prompts": "自定义工作流提示"
-}
-```
-
-**触发方式**：
-```
-/evolve
-或 "复盘一下刚才的对话"
-```
-
-**工作流**：
-1. 用户反馈 → 提取经验
-2. 调用 `merge_evolution.py` → 写入 evolution.json
-3. 调用 `smart_stitch.py` → 缝合到 SKILL.md
-4. Skill 更新 → 调用 `align_all.py` → 恢复经验
+**触发短语**：
+- `仓库转 skill`
+- `GitHub 转 skill`
 
 ---
 
 ## 完整工作流
 
-五个 Skills 协同工作，形成完整的 Skills 生命周期：
+五个 Skills + 一个方法论协同工作：
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
-│                     Skills 生命周期                                  │
+│                  AI 辅助开发完整生命周期                              │
 └─────────────────────────────────────────────────────────────────────┘
 
-1️⃣ 创建阶段
-   使用 skill-creator 创建新 Skill
-   或使用 github-to-skills 转换 GitHub 项目
+1️⃣ 初始化阶段
+   project-init-boilerplate → 完整环境（MCP + Skills + 文档 + 知识库）
          ↓
-2️⃣ 使用阶段
-   正常使用 Skill → 遇到问题或发现改进点
+2️⃣ 规划阶段
+   vibe-coding-cn → 规划驱动开发、文档即上下文
          ↓
-3️⃣ 迭代阶段
-   使用 skill-evolution-manager 记录经验
-   → 经验自动缝合到 SKILL.md
+3️⃣ 执行阶段
+   使用 MCP 工具 + 7 个 Skills → 高效开发
          ↓
-4️⃣ 维护阶段
-   使用 skill-manager 检查更新
-   → 拉取最新代码
-   → 自动恢复经验（align_all.py）
+4️⃣ 迭代阶段
+   skill-evolution-manager → 记录经验、持续优化
+         ↓
+5️⃣ 维护阶段
+   skill-manager → 检查更新、批量升级
          ↓
    循环改进 🔄
 ```
 
-## 安装位置
+## 环境变量智能处理（v2.4 新增）
 
-Skills 应该安装在项目的 `.claude/skills/` 目录：
+### 三种模式
+
+| 模式 | 触发短语 | 行为 | 适用场景 |
+|------|----------|------|----------|
+| **auto** | `帮我初始化项目` | 检测并询问 | 首次使用 |
+| **with** | `帮我初始化项目（包含 .env）` | 强制复制 | 本地开发 |
+| **without** | `帮我初始化项目（不含 .env）` | 仅模板 | 团队协作 |
+
+### 源文件查找
+
+优先级：
+1. `$HOME/.claude/.env` - 用户全局配置
+2. 母版仓库（skill-manager）的 `.env`
+
+### 安全保障
+
+- ✅ 始终创建 `.env.example`（备份）
+- ✅ 复制前显示安全警告
+- ✅ 确保 `.gitignore` 忽略 `.env`
+
+## 文档生成（v2.3 新增）
+
+### 动态生成的 5 个文档
+
+| 文档 | 内容 | 生成方式 |
+|------|------|----------|
+| **MCP_USAGE_GUIDE.md** | 10 个 MCP 使用指南 | 基于实际配置 |
+| **MCP_BEST_PRACTICES.md** | MCP 最佳实践 | 基于推荐实践 |
+| **AUTO_DEV_WORKFLOW.md** | AI 辅助开发工作流 | Vibe Coding 方法论 |
+| **SKILLS_USAGE_GUIDE.md** | 7 个 Skills 使用说明 | 基于已安装 Skills |
+| **TROUBLESHOOTING.md** | 故障排除指南 | 常见问题 |
+
+**核心原则**：
+- 基于项目实际信息生成
+- 不是复制母版仓库的模板
+- 每个项目的文档都是独特的
+
+## Vibe Coding 方法论
+
+### 核心原则
 
 ```
-your-project/
-└── .claude/
-    └── skills/
-        ├── project-init-boilerplate/
-        │   └── SKILL.md
-        ├── skill-creator/
-        │   └── SKILL.md
-        ├── github-to-skills/        ← 转换 GitHub 项目
-        ├── skill-manager/           ← 管理生命周期
-        └── skill-evolution-manager/ ← 经验迭代
+道（核心原则）:
+- 凡是 AI 能做的，就不要人工做
+- 先结构，后代码
+- 奥卡姆剃刀：如无必要，勿增代码
+
+法（工作方法）:
+- 一句话目标 + 非目标
+- 能抄不写（Glue Coding）
+- 文档即上下文
+
+术（具体技巧）:
+- 明确边界：能改什么，不能改什么
+- Debug 只给：预期 vs 实际
+- 代码一多就切会话
 ```
 
-## 文档
+### 开发流程
 
-- [安装指南](./INSTALLATION.md)
-- [project-init-boilerplate 文档](./project-init-boilerplate/README.md)
-- [skill-creator 文档](./skill-creator/README.md)
+```
+需求澄清 → 上下文文档 → 规划执行 → 增量迭代
+```
 
 ## 开发与发布
 
 ### 开发版本
 
-最新的开发版本位于：[Penguin-Magic/.claude/skills/](https://github.com/leon30083/Penguin-Magic/tree/main/.claude/skills)
+最新的开发版本位于：[skill-manager/.claude/skills/](https://github.com/leon30083/skill-manager/tree/main/.claude/skills)
 
 ### 发布版本
 
@@ -242,26 +392,44 @@ MIT License - 详见 [LICENSE](./LICENSE)
 
 ---
 
-**版本**: 2.1.0
+**版本**: 2.4.0
 **最后更新**: 2026-01-24
+**仓库**: https://github.com/leon30083/project-init
 
 ## 更新日志
 
-### v2.1.0 (2026-01-24) - 里程碑版本 🎉
-- ✅ **重大更新**: 实现标准项目初始化流程
-- ✅ 新增 Phase 3: 知识库初始化 (memory-bank/)
-- ✅ 新增 Phase 4: 开发规范生成 (CLAUDE.md)
-- ✅ 项目类型自动检测 (支持 8 种类型)
-- ✅ 模板系统 (10 个可复用模板)
-- ✅ 分层初始化模式 (最小/标准/完整)
+### v2.4.0 (2026-01-24) - 智能环境变量处理 🎉
+- ✅ **新增**: setup-env.sh - 智能环境变量配置脚本
+- ✅ **新增**: 三种模式 - auto（询问）、with（强制复制）、without（仅模板）
+- ✅ **新增**: 自动检测源项目 .env 文件
+- ✅ **解决**: 本地开发重复配置环境变量的痛点
+- ✅ **安全**: 始终创建 .env.example 作为备份
+
+### v2.3.0 (2026-01-24) - 无条件完整初始化 🚀
+- ✅ **重大变更**: Skills 安装从 3 个扩展到 7 个（无条件完整）
+- ✅ **新增**: generate-docs.py - 文档生成脚本
+- ✅ **新增**: Phase 5 - 文档生成阶段
+- ✅ **改进**: 去除分层初始化模式，简化为单一完整模式
+- ✅ **改进**: 文档基于项目信息动态生成，而非复制母版仓库
+- ✅ **新增**: vibe-coding-cn Skill - AI 结对编程方法论
+- ✅ **新增**: glm-mcp-helper Skill - GLM MCP 配置
+
+### v2.2.0 (2026-01-24)
+- ✅ 新增 Phase 2.5: Skills 安装
+- ✅ 复制 3 个核心 Skills 到新项目
+- ✅ 确保新项目具备 AI 辅助开发能力
+
+### v2.1.0 (2026-01-24)
+- ✅ 实现标准项目初始化流程
+- ✅ 新增 Phase 3: 知识库初始化
+- ✅ 新增 Phase 4: 开发规范生成
+- ✅ 项目类型自动检测（支持 8 种类型）
 - ✅ Vibe Coding 工作流集成
-- ✅ 仓库重命名: claude-dev-skells → project-init
 
 ### v2.0.0 (2026-01-23)
-- ✅ 新增 **github-to-skills** - GitHub 仓库自动化转换工厂
-- ✅ 新增 **skill-manager** - Skills 生命周期管理工具
-- ✅ 新增 **skill-evolution-manager** - 经验迭代管理系统
-- 基于 [KKKKhazix/Khazix-Skills](https://github.com/KKKKhazix/Khazix-Skills) 实现
+- ✅ 新增 github-to-skills
+- ✅ 新增 skill-manager
+- ✅ 新增 skill-evolution-manager
 
 ### v1.0.0 (2026-01-21)
 - 初始版本
