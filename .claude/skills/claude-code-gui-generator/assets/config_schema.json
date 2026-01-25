@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Claude Code GUI Generator Configuration Schema",
+  "description": "Configuration schema for GUI-based Claude Code command generators",
+  "type": "object",
+  "properties": {
+    "targetPath": {
+      "type": "string",
+      "description": "Path to the target project directory",
+      "minLength": 1
+    },
+    "mcpMode": {
+      "type": "string",
+      "enum": ["full", "minimal", "custom"],
+      "description": "MCP server configuration mode"
+    },
+    "envMode": {
+      "type": "string",
+      "enum": ["template", "copy", "skip"],
+      "description": "Environment variable configuration mode"
+    },
+    "installSkills": {
+      "type": "boolean",
+      "description": "Whether to install core Skills"
+    },
+    "skillName": {
+      "type": "string",
+      "description": "Name of the skill to invoke",
+      "minLength": 1
+    },
+    "options": {
+      "type": "object",
+      "description": "Additional configuration options",
+      "additionalProperties": true
+    }
+  },
+  "required": ["targetPath", "skillName"],
+  "additionalProperties": false
+}

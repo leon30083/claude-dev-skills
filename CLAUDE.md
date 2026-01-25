@@ -14,7 +14,7 @@ Claude Code Skills 是模块化的"能力包"，通过提供专门的领域知�
 - ✅ 验证 Skill 格式和安全性
 
 ### 2. MCP 配置
-- ✅ 配置 9 个 MCP 服务器
+- ✅ 配置 10 个 MCP 服务器
 - ✅ 环境变量模板管理
 - ✅ 完整的使用文档
 
@@ -22,6 +22,20 @@ Claude Code Skills 是模块化的"能力包"，通过提供专门的领域知�
 - ✅ AI 辅助的项目初始化
 - ✅ 自动化文档生成
 - ✅ 知识库管理
+
+### 4. 图形化工具 (GUI) 🆕
+- ✅ **project-init-gui** - Tauri 桌面应用
+  - 初始化向导（7 个阶段）
+  - MCP 可视化配置
+  - 环境变量智能配置
+  - 技能市场集成
+
+**运行方式**：
+```bash
+cd project-init-gui
+npm run tauri:dev   # 开发模式
+npm run tauri:build # 生产构建
+```
 
 ## 🛠️ 已安装的 Skills
 
@@ -101,6 +115,16 @@ skill-manager/
 │   ├── 视觉理解 MCP.md
 │   └── 网页读取 MCP.md
 │
+├── project-init-gui/              # 🆕 图形化初始化工具
+│   ├── src/                       # React 前端
+│   │   ├── components/            # UI 组件
+│   │   ├── services/              # API 服务
+│   │   └── types/                 # 类型定义
+│   ├── src-tauri/                 # Rust 后端
+│   │   ├── src/commands/          # Tauri 命令
+│   │   └── Cargo.toml
+│   └── README.md                  # GUI 文档
+│
 ├── .env.example                   # 环境变量模板
 ├── .cursorrules                   # Cursor 开发规范
 ├── CLAUDE.md                      # 本文件
@@ -137,7 +161,7 @@ skill-manager/
 
 ## 🚀 快速开始
 
-### 场景 1：初始化新项目
+### 场景 1：初始化新项目（命令行）
 
 ```bash
 # 触发 project-init-boilerplate
@@ -150,7 +174,21 @@ say "帮我初始化项目"
 # - 初始化知识库
 ```
 
-### 场景 2：创建新 Skill
+### 场景 2：初始化新项目（GUI）🆕
+
+```bash
+# 启动图形界面
+cd project-init-gui
+npm run tauri:dev
+
+# 在 GUI 中：
+# 1. 选择"初始化向导"
+# 2. 配置 MCP 和环境变量
+# 3. 实时查看初始化进度
+# 4. 查看完成摘要
+```
+
+### 场景 3：创建新 Skill
 
 ```bash
 # 触发 skill-creator
@@ -162,7 +200,7 @@ say "创建一个新 skill，名称为 my-skill"
 # - 给出使用建议
 ```
 
-### 场景 3：探索代码库
+### 场景 4：探索代码库
 
 ```bash
 # 使用 GitHub MCP
@@ -252,7 +290,14 @@ say "读取整个知识图谱"
 
 ### 更新日志
 
-- **2026-01-23**: 初始版本
+- **2026-01-25**: v0.2.0 - GUI 版本
+  - 🆕 添加 project-init-gui 图形界面
+  - 🎨 实现 4 个主要功能模块
+  - 📦 集成技能市场（skills.sh API）
+  - 📊 实时进度跟踪和日志显示
+  - 🏗️ 基于 Tauri 2.0 + React + TypeScript
+
+- **2026-01-23**: v0.1.0 - 初始版本
   - 安装 3 个核心 Skills
   - 配置 10 个 MCP 服务器
   - 生成完整文档系统
@@ -279,5 +324,5 @@ say "读取整个知识图谱"
 
 ---
 
-**最后更新**: 2026-01-23
+**最后更新**: 2026-01-25
 **License**: MIT

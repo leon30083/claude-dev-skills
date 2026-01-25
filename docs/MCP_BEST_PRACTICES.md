@@ -1,6 +1,7 @@
 # MCP 最佳实践指南
 
 > **Skills 管理工作区** - 高效使用 MCP 服务器的经验总结
+> **版本**: 1.1.0 (2026-01-25) - 新增 GUI 环境最佳实践
 
 ## 📋 目录
 
@@ -232,6 +233,144 @@ say "等待页面加载完成，直到出现 'success' 文本"
 
 ---
 
+### GUI Environment - MCP Configuration 🆕
+
+#### Master Directory Strategy
+
+**When using GUI tools like project-init-gui:**
+
+1. **Claude Code runs in master directory** (skill-manager)
+   - Has access to all Skills and MCP configs
+   - Through prompts, operates on target projects
+
+2. **Why this strategy?**
+   ```
+   ❌ Don't: Install Skills in every project
+   ✅ Do: Run Claude in master directory, cd to target in prompt
+   ```
+
+#### Best Practices
+
+**1. MCP Configuration in GUI Environment**
+
+```bash
+# ✅ Recommended: Use GUI for visual configuration
+cd project-init-gui
+npm run tauri:dev
+# Configure MCP via GUI interface
+
+# ✅ Use configuration templates
+# Save common MCP configs for reuse
+```
+
+**2. Prompt Design for GUI-Generated Commands**
+
+```bash
+# ✅ Good: Include cd command and skill reference
+"""
+请帮我初始化目标项目：cd "/path/to/project"
+
+【项目分析】
+1. 读取 package.json, requirements.txt, Cargo.toml
+2. 确定项目类型、语言、框架
+
+【初始化任务】
+- MCP 配置：full
+- 环境变量：template
+- Skills：安装核心Skills
+
+请严格按照 project-init-boilerplate skill 的要求执行。
+"""
+
+# ❌ Bad: Vague, no clear context
+"帮我配置这个项目"
+```
+
+**3. GUI MCP Configuration Workflow**
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    GUI Application                         │
+│  ┌─────────────┐  ┌──────────────┐  ┌────────────────┐       │
+│  │  用户配置   │→│ MCP 配置界面  │→│ 生成指令      │       │
+│  └─────────────┘  └──────────────┘  └────────┬───────┘       │
+│                                              │                │
+│  ┌─────────────┐  ┌──────────────┐         │                │
+│  │  配置验证   │  │  实时预览     │←────────┘                │
+│  └─────────────┘  └──────────────┘                          │
+└─────────────────────────────────────────────────────────────┘
+                            │
+                            │ User copies command
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│              Claude Code (in master directory)              │
+│  $ claude                                                    │
+│  > [User pastes command with cd and skill reference]         │
+│  [Claude executes task on target project]                    │
+└─────────────────────────────────────────────────────────────┘
+```
+
+**4. GUI-Specific MCP Considerations**
+
+```bash
+# GUI runs in project-init-gui/src-tauri/
+# Master directory (skill-manager) is 2 levels up
+
+# Rust backend gets master directory:
+let master_dir = std::env::current_dir()?
+    .ancestors().nth(2)?  // src-tauri → project-init-gui → skill-manager
+    .to_path_buf();
+
+# Generate prompts that reference master directory Skills
+let prompt = format!(
+    "请帮我处理目标项目：cd \"{}\"\n\
+    \n\
+    【任务详情】\n\
+    {}\
+    \n\
+    请严格按照 {} skill 的要求执行。",
+    target_path,
+    task_details,
+    skill_name
+);
+```
+
+#### Advantages of Master Directory Strategy
+
+- ✅ **Centralized Management**: Skills and MCP configs in one place
+- ✅ **Easy Updates**: Update Skills once, all projects benefit
+- ✅ **Consistent Environment**: Same Skills across all projects
+- ✅ **Reduced Duplication**: No need to copy Skills to each project
+
+#### GUI MCP Configuration Tips
+
+```bash
+# 1. Use GUI templates for common configs
+# - Full MCP setup (10 servers)
+# - Minimal MCP setup (5 servers)
+# - Custom MCP setup (user-selected)
+
+# 2. Validate MCP connections before generating commands
+# - GUI shows connection status
+# - Warn if MCPs are not connected
+
+# 3. Include MCP status in generated command
+"""
+【当前 MCP 状态】
+- ✅ Memory: 已连接
+- ✅ GitHub: 已连接
+- ⚠️ Context7: 连接超时
+
+请初始化目标项目...
+"""
+
+# 4. Provide MCP troubleshooting links in GUI
+# - Link to TROUBLESHOOTING.md
+# - Show common MCP issues
+```
+
+---
+
 ## 性能优化
 
 ### 1. 减少上下文浪费
@@ -373,4 +512,4 @@ MCP 是工具，不是目的
 
 ---
 
-**更新日期**: 2026-01-23
+**更新日期**: 2026-01-25

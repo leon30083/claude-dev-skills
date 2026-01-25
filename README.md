@@ -2,7 +2,8 @@
 
 > 🚀 AI 辅助开发 Skills 套装 - 一键初始化生产级项目
 
-[![Version](https://img.shields.io/badge/version-2.5.0-blue.svg)](https://github.com/leon30083/project-init)
+<<<<<<< HEAD
+[![Version](https://img.shields.io/badge/version-0.2.0--GUI-blue.svg)](https://github.com/leon30083/project-init)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
 
 ## 简介
@@ -16,7 +17,7 @@
 - 🧠 **Vibe Coding 方法论** - 规划驱动的 AI 结对编程
 - 🌐 **技能市场集成** - 接入 12,000+ 社区技能库（v2.5 新增）
 
-## 包含的 Skills（7 个）
+## 包含的 Skills（8 个）
 
 | Skill | 描述 | 核心功能 |
 |-------|------|----------|
@@ -27,17 +28,32 @@
 | **skill-evolution-manager** | 经验迭代管理 | 从使用中学习，让 Skills 自我进化 |
 | **glm-mcp-helper** | GLM MCP 配置助手 | 网络搜索、网页提取、视觉理解 |
 | **github-to-skills** | GitHub 仓库转换工厂 | 将 GitHub 项目自动化转换为 Skill |
+| **claude-code-gui-generator** | GUI 生成器 | 为 Claude Code CLI 创建图形界面 |
 
 ## 快速开始
 
-### 方式一：Git Clone（推荐）
+### 方式一：GUI 界面（推荐）🆕
+
+```bash
+# 启动图形界面
+cd project-init-gui
+npm run tauri:dev
+
+# 在 GUI 中：
+# 1. 选择"初始化向导"
+# 2. 配置 MCP 和环境变量
+# 3. 实时查看初始化进度
+# 4. 复制生成的指令到 Claude Code 执行
+```
+
+### 方式二：Git Clone
 
 ```bash
 # 在您的项目根目录执行
 git clone https://github.com/leon30083/project-init.git .claude/skills
 ```
 
-### 方式二：安装脚本
+### 方式三：安装脚本
 
 ```bash
 curl -sSL https://raw.githubusercontent.com/leon30083/project-init/main/install.sh | bash
@@ -62,7 +78,7 @@ say "帮我初始化项目（不含 .env）"
 
 1. ✅ **检测 MCP 状态** - 分析已连接的 MCP 服务器
 2. ✅ **同步配置文件** - 生成 mcp_config.json 和 .env.example
-3. ✅ **安装 7 个 Skills** - 无条件完整安装所有核心 Skills
+3. ✅ **安装 8 个 Skills** - 无条件完整安装所有核心 Skills
 4. ✅ **初始化知识库** - 创建 memory-bank/（5 个文档 + 3 个提示词）
 5. ✅ **生成开发规范** - 创建 CLAUDE.md
 6. ✅ **生成项目文档** - 动态生成 docs/（5 个核心文档）
@@ -91,7 +107,7 @@ Phase 2: 配置同步
     └─ 智能环境变量处理（v2.4）
     ↓
 Phase 2.5: Skills 安装
-    └─ 安装 7 个核心 Skills
+    └─ 安装 8 个核心 Skills
     ↓
 Phase 3: 知识库初始化
     ├─ 创建 memory-bank/ 目录
@@ -123,14 +139,15 @@ Phase 6: 验证检查
 your-project/
 ├── .claude/
 │   ├── mcp_config.json          # 10 个 MCP 服务器配置
-│   └── skills/                  # 7 个核心 Skills
+│   └── skills/                  # 8 个核心 Skills
 │       ├── project-init-boilerplate/
 │       ├── vibe-coding-cn/
 │       ├── skill-creator/
 │       ├── skill-manager/
 │       ├── skill-evolution-manager/
 │       ├── glm-mcp-helper/
-│       └── github-to-skills/
+│       ├── github-to-skills/
+│       └── claude-code-gui-generator/
 ├── memory-bank/                 # 项目知识库
 │   ├── prd.md                   # 产品需求文档
 │   ├── tech-stack.md            # 技术栈文档
@@ -289,9 +306,38 @@ your-project/
 
 ---
 
+### claude-code-gui-generator
+
+**GUI 生成器 - 配置收集 + 指令生成 + 手动粘贴模式**
+
+**核心理念**：
+> 为 Claude Code CLI 工具创建图形界面，降低复杂工作流的使用门槛
+
+**核心功能**：
+- ✅ 配置收集界面
+- ✅ 结构化指令生成
+- ✅ 实时预览和编辑
+- ✅ Master Directory Strategy（母版目录策略）
+
+**触发短语**：
+- `创建 GUI 工具`
+- `构建 Tauri 应用`
+- `设计配置界面`
+
+**适用场景**：
+- 项目初始化工具
+- 代码生成器
+- 文档生成器
+- 测试运行器
+- 部署工具
+
+**参考实现**：`project-init-gui/`
+
+---
+
 ## 完整工作流
 
-五个 Skills + 一个方法论协同工作：
+七个 Skills + 一个方法论协同工作：
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
@@ -301,17 +347,22 @@ your-project/
 1️⃣ 初始化阶段
    project-init-boilerplate → 完整环境（MCP + Skills + 文档 + 知识库）
          ↓
+   [GUI 选项] project-init-gui → 可视化配置 + 指令生成
+         ↓
 2️⃣ 规划阶段
    vibe-coding-cn → 规划驱动开发、文档即上下文
          ↓
 3️⃣ 执行阶段
-   使用 MCP 工具 + 7 个 Skills → 高效开发
+   使用 MCP 工具 + 8 个 Skills → 高效开发
          ↓
 4️⃣ 迭代阶段
    skill-evolution-manager → 记录经验、持续优化
          ↓
 5️⃣ 维护阶段
    skill-manager → 检查更新、批量升级
+         ↓
+6️⃣ 工具扩展
+   claude-code-gui-generator → 创建自定义 GUI 工具
          ↓
    循环改进 🔄
 ```
@@ -459,53 +510,48 @@ MIT License - 详见 [LICENSE](./LICENSE)
 基于 [Penguin-Magic](https://github.com/leon30083/Penguin-Magic) 项目的实战经验提炼而成。
 
 ---
-
-**版本**: 2.5.0
-**最后更新**: 2026-01-24
+**版本**: 0.2.0-GUI
+**最后更新**: 2026-01-25
 **仓库**: https://github.com/leon30083/project-init
 
 ## 更新日志
 
-### v2.5.0 (2026-01-24) - 技能市场集成 🌐
-
-**重大更新**：集成 skills.sh、add-skill 和 agent-skills，扩展项目初始化能力。
+### v0.2.0 (2026-01-25) - GUI 版本 🎉
+重大更新：添加 project-init-gui 图形界面和重新设计的 CLI 指令生成模式。
 
 #### 新增功能
+- ✅ **project-init-gui** - Tauri 桌面应用
+  - 4 阶段初始化向导（Welcome → Project → Analyze → Configure → Generate）
+  - 技能市场集成（skills.sh API）
+  - MCP 可视化配置界面
+  - 环境变量智能配置
+  - 实时配置摘要显示
 
-- ✅ **Phase 7: 技能市场集成**
-  - 集成 skills.sh API（12,000+ 技能库）
+- ✅ **claude-code-gui-generator skill** - GUI 生成器（第 8 个 skill）
+  - CLI 指令生成模式
+  - Frontend-first 设计理念
+  - 结果解析策略
+  - 多步工作流模式
+
+- ✅ **技能市场集成**（skills.sh API）
+  - 12,000+ 社区技能库
   - 智能推荐技能（基于项目类型）
-  - 使用 add-skill CLI 安装社区技能
-  - 支持 Vercel 官方技能
+  - 使用 add-skill CLI 安装
 
-- ✅ **5 个新增脚本**
-  - `skills-market.sh` - 技能市场集成（排行榜、推荐）
-  - `install-community-skill.sh` - add-skill CLI 集成
-  - `package-skill.sh` - 技能打包工具（.zip 分发）
-  - `validate-skill.sh` - 技能格式验证
-  - `secure-install.sh` - 安全安装逻辑（路径消毒）
+#### 核心改进
+- 🔄 **从自动执行改为指令生成** - 用户完全控制执行过程
+- 📋 **手动粘贴执行模式** - 生成指令 → 复制到 Claude Code → 执行
+- 🔍 **结果解析回显** - 执行结果粘贴回 GUI 解析和显示
+- 💡 **Frontend-first 架构** - 简化后端，前端生成指令字符串
 
-- ✅ **3 个新增触发短语**
-  - "检查技能市场" - 显示排行榜和推荐
-  - "安装热门技能" - 安装社区热门技能
-  - "推荐 React 技能" - 获取类型相关推荐
-
-#### 改进
-
-- ✅ 优化 package-skill.sh 查找路径逻辑
-- ✅ 修复正则表达式 bug（skill-creator 不再变成 kill-creator）
-- ✅ 优化 skills-market.sh JSON 输出（无 jq 时也能显示表格）
-- ✅ 添加依赖工具安装文档
-
-#### 测试
-
-- ✅ 完整初始化流程测试通过（vercel-skill 项目）
-- ✅ 所有 5 个新脚本功能验证通过
-- ✅ PR 成功合并到 main 分支
+#### 文档更新
+- ✅ 更新 claude-code-gui-generator skill 文档
+- ✅ 添加 3 种关键模式（单步、多步、结果驱动）
+- ✅ 移除错误内容（Master Directory Strategy、复杂后端）
 
 ---
 
-### v2.4.0 (2026-01-24) - 智能环境变量处理 🎉
+### v2.5.0 (2026-01-24) - 技能市场集成 🌐
 
 ### v2.4.0 (2026-01-24) - 智能环境变量处理 🎉
 - ✅ **新增**: setup-env.sh - 智能环境变量配置脚本
