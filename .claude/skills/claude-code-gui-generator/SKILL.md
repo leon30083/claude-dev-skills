@@ -40,7 +40,7 @@ Use this pattern when:
 │  └─────────────┘  └───────────┘                              │
 │                                                              │
 │  ┌──────────────────────────────────────────────────┐          │
-│  │  [复制指令]  [查看文档]  [保存配置]               │          │
+│  │  [复制指令]  [粘贴解析结果]  [保存配置]         │          │
 │  └──────────────────────────────────────────────────┘          │
 └─────────────────────────────────────────────────────────────┘
                             │
@@ -54,6 +54,81 @@ Use this pattern when:
 │                                                              │
 │  [Claude Code executes task...]                              │
 │                                                              │
+│  > [User copies result back to GUI]                          │
+│                                                              │
+└─────────────────────────────────────────────────────────────┘
+```
+
+## Key Patterns
+
+### Pattern 1: Single-Step Command Generation
+
+**Use case**: Simple one-shot commands that don't require parsing results back.
+
+**Flow**: Configure → Generate Command → Copy → Paste → Execute
+
+**Example**:
+```typescript
+// Generate command
+const command = `cd "${projectPath}" && 分析项目类型`;
+
+// User copies and pastes to Claude Code
+```
+
+### Pattern 2: Multi-Step with Result Parsing
+
+**Use case**: When you need Claude Code's analysis result to proceed.
+
+**Flow**: Generate Command → Copy → Paste → Execute → **Copy Result** → Paste to GUI → Parse → Next Step
+
+**Example implementation**:
+```typescript
+// Step 1: Generate command
+const command = `cd "${path}" && 分析项目类型，返回 JSON: {"type": "...", "framework": "..."}`;
+
+// Step 2: User pastes result back
+const [userInput, setUserInput] = useState("");
+
+// Step 3: Parse result
+function parseOutput(output: string): ProjectAnalysis | null {
+  // Try JSON first
+  const jsonMatch = output.match(/\{[\s\S]*\}/);
+  if (jsonMatch) {
+    return JSON.parse(jsonMatch[0]);
+  }
+  // Fallback: extract from text
+  // ... parsing logic
+}
+
+// Step 4: Use parsed result for next step
+const handleParse = () => {
+  const parsed = parseOutput(userInput);
+  if (parsed) {
+    setProjectAnalysis(parsed);
+    setStep("configure");
+  }
+};
+```
+
+### Pattern 3: Result-Driven Workflow
+
+**Use case**: Complex workflows where each step depends on previous results.
+
+**Architecture**:
+```
+┌─────────────────────────────────────────────────────────────┐
+│  Step 1: Generate Analyze Command                           │
+│  └─ User executes → pastes result → GUI parses              │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│  Step 2: Show Analysis + Select Options                     │
+│  └─ User selects skills/configs                             │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│  Step 3: Generate Final Command                             │
+│  └─ Include all selected options → User copies             │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -68,277 +143,265 @@ Use this pattern when:
 - ✅ **Debugging**: Commands are visible and traceable
 - ✅ **Compatibility**: Avoid terminal emulation issues
 
-### Master Directory Strategy
+### Frontend-First Design
 
-**Problem**: Claude Code needs access to Skills, MCP configs, and knowledge base resources.
+**Key insight**: You don't need backend logic for command generation. The GUI can generate command strings directly.
 
-**Solution**: Run Claude Code in a master directory (containing Skills) and operate on target projects via `cd` commands in the prompt.
+**Benefits**:
+- Simpler architecture (no backend IPC needed)
+- Faster iteration (just update frontend code)
+- Easier debugging (can test command generation in browser console)
+- Universal (works with any framework or even vanilla HTML/JS)
 
 **Implementation**:
-```rust
-// Get master directory (skill-manager)
-let master_dir = std::env::current_dir()?
-    .ancestors().nth(2)?  // src-tauri → project-init-gui → skill-manager
-    .to_path_buf();
-```
+```typescript
+// Pure function - no backend needed
+export function generateAnalyzeCommand(targetPath: string): string {
+  return `cd "${targetPath}" && 分析项目类型、框架和主要依赖，返回 JSON 格式`;
+}
 
-**Prompt Design**:
-```rust
-let prompt = format!(
-    "Please help me process the target project: cd \"{}\"\n\
-    \n\
-    [Task Details]\n\
-    {}\
-    \n\
-    Please strictly follow the requirements of the {} skill.",
-    target_path,     // Target project path
-    task_details,    // Specific task description
-    skill_name       // Skill to use
-);
-```
-
-**Key Points**:
-- Claude runs in master directory (can access Skills)
-- Operates on target project via `cd` command in prompt
-- No need to duplicate resources in each project
-
-## Implementation Guide
-
-### Phase 1: Define Configuration Types
-
-**Rust Backend Types**:
-```rust
-#[derive(Serialize, Deserialize, Clone)]
-pub struct UserConfig {
-    /// Target project path
-    pub target_path: String,
-
-    /// MCP configuration mode
-    pub mcp_mode: String,  // "full", "minimal", "custom"
-
-    /// Environment variable mode
-    pub env_mode: String,  // "template", "copy", "skip"
-
-    /// Whether to install Skills
-    pub install_skills: bool,
-
-    /// Skill name to use
-    pub skill_name: String,
-
-    /// Additional options
-    pub options: HashMap<String, serde_json::Value>,
+export function generateInitPrompt(config: InitConfig, analysis: ProjectAnalysis): string {
+  let prompt = `请帮我初始化目标项目：\n\n`;
+  prompt += `cd "${config.targetPath}"\n\n`;
+  prompt += `【项目信息】\n`;
+  prompt += `- 项目类型：${analysis.projectType}\n`;
+  prompt += `- 编程语言：${analysis.language}\n`;
+  // ... build prompt
+  return prompt;
 }
 ```
 
-**TypeScript Frontend Types**:
+### Result Parsing Strategies
+
+When users paste Claude Code output back to GUI, use flexible parsing:
+
+```typescript
+function parseOutput(output: string): ParsedResult | null {
+  // Strategy 1: Try JSON first
+  try {
+    const jsonMatch = output.match(/\{[\s\S]*\}/);
+    if (jsonMatch) {
+      return JSON.parse(jsonMatch[0]);
+    }
+  } catch (e) {}
+
+  // Strategy 2: Extract key-value pairs from text
+  const result: Record<string, string> = {};
+  for (const line of output.split("\n")) {
+    if (line.includes("：") || line.includes(":")) {
+      const [key, value] = line.split(/:|：/);
+      result[key.trim()] = value?.trim() || "";
+    }
+  }
+
+  // Strategy 3: Fallback to default
+  return Object.keys(result).length > 0 ? result : null;
+}
+```
+
+## Implementation Guide
+
+### Step 1: Define Configuration Types
+
+**TypeScript Types** (all you need for frontend-first design):
 ```typescript
 export interface UserConfig {
   targetPath: string;
   mcpMode: "full" | "minimal" | "custom";
-  envMode: "template" | "copy" | "skip";
+  envMode: "auto" | "with" | "without";
   installSkills: boolean;
-  skillName: string;
-  options?: Record<string, any>;
+  initMemory: boolean;
+  selectedSkills?: string[];
+}
+
+export interface ProjectAnalysis {
+  path: string;
+  projectType: string;
+  language: string;
+  framework?: string;
+  dependencies: string[];
 }
 ```
 
-### Phase 2: Implement Command Generator
+### Step 2: Implement Command Generators
 
-**Rust Implementation**:
-```rust
-pub fn generate_claude_prompt(config: &UserConfig) -> String {
-    let base_prompt = match config.skill_name.as_str() {
-        "project-init-boilerplate" => generate_init_prompt(config),
-        "skill-creator" => generate_skill_creator_prompt(config),
-        _ => generate_generic_prompt(config),
-    };
-
-    // Add master directory note
-    format!(
-        "{}\n\n[Note] Run Claude Code in the master directory containing Skills,\n\
-        and operate on the target project via the cd command in the prompt.",
-        base_prompt
-    )
-}
-
-fn generate_init_prompt(config: &UserConfig) -> String {
-    format!(
-        "Please help me initialize the target project: cd \"{}\"\n\
-        \n\
-        [Project Analysis]\n\
-        1. Read package.json, requirements.txt, Cargo.toml, etc.\n\
-        2. Determine project type, language, framework\n\
-        \n\
-        [Initialization Tasks]\n\
-        - MCP configuration: {}\n\
-        - Environment variables: {}\n\
-        - Skills: {}\n\
-        \n\
-        Please strictly follow the project-init-boilerplate skill requirements.",
-        config.target_path,
-        config.mcp_mode,
-        config.env_mode,
-        if config.install_skills { "Install core Skills" } else { "Skip" }
-    )
-}
-```
-
-**TypeScript Implementation**:
+**Pure functions in `services/`**:
 ```typescript
-export function generatePrompt(config: UserConfig): string {
-  switch (config.skillName) {
-    case "project-init-boilerplate":
-      return generateInitPrompt(config);
-    case "skill-creator":
-      return generateSkillCreatorPrompt(config);
-    default:
-      return generateGenericPrompt(config);
-  }
+// services/commandGenerator.ts
+
+export function generateAnalyzeCommand(targetPath: string): string {
+  return `cd "${targetPath}" && 分析项目类型、框架和主要依赖，返回 JSON 格式`;
 }
 
-function generateInitPrompt(config: UserConfig): string {
-  return `Please help me initialize the target project: cd "${config.targetPath}"
+export function generateInitPrompt(config: UserConfig, analysis: ProjectAnalysis): string {
+  const selectedSkills = config.selectedSkills || [];
 
-[Project Analysis]
-1. Read package.json, requirements.txt, Cargo.toml, etc.
-2. Determine project type, language, framework
+  let prompt = "";
+  prompt += `请帮我初始化目标项目：\n\n`;
+  prompt += `cd "${config.targetPath}"\n\n`;
 
-[Initialization Tasks]
-- MCP configuration: ${config.mcpMode}
-- Environment variables: ${config.envMode}
-- Skills: ${config.installSkills ? "Install core Skills" : "Skip"}
+  // Step 1: Project Analysis
+  prompt += `【第一步：项目分析】\n`;
+  prompt += `项目信息：\n`;
+  prompt += `- 项目类型：${analysis.projectType}\n`;
+  prompt += `- 编程语言：${analysis.language}\n`;
+  if (analysis.framework) {
+    prompt += `- 框架：${analysis.framework}\n`;
+  }
+  prompt += `\n`;
 
-Please strictly follow the project-init-boilerplate skill requirements.`;
+  // Step 2: Skills Installation
+  if (selectedSkills.length > 0) {
+    prompt += `【第二步：Skills 安装】\n`;
+    prompt += `从技能市场安装以下技能：\n`;
+    selectedSkills.forEach((skill, i) => {
+      prompt += `${i + 1}. ${skill}\n`;
+    });
+    prompt += `\n`;
+  }
+
+  // Step 3: MCP Configuration
+  prompt += `【第三步：MCP 配置】\n`;
+  prompt += `配置模式：${config.mcpMode}\n`;
+  prompt += `\n`;
+
+  // Final instruction
+  prompt += `请严格按照 project-init-boilerplate skill 的要求执行。\n`;
+
+  return prompt;
 }
 ```
 
-### Phase 3: Implement Tauri Commands
+### Step 3: Implement Wizard Components
 
-```rust
-#[tauri::command]
-pub fn generate_command(config: UserConfig) -> Result<String, String> {
-    let prompt = generate_claude_prompt(&config);
-    Ok(prompt)
+**Component structure**:
+```
+InitWizard/
+├── InitWizard.tsx (orchestrator)
+├── WelcomeStep.tsx
+├── ProjectStep.tsx
+├── AnalyzeStep.tsx (multi-step: command → paste → result)
+├── ConfigureStep.tsx
+└── GenerateStep.tsx
+```
+
+**AnalyzeStep component (multi-step pattern)**:
+```typescript
+export function AnalyzeStep({ targetPath, onNext, onBack }: Props) {
+  const [step, setStep] = useState<"command" | "waiting" | "result">("command");
+  const [userInput, setUserInput] = useState("");
+  const [analysis, setAnalysis] = useState<ProjectAnalysis | null>(null);
+
+  const command = generateAnalyzeCommand(targetPath);
+
+  // Step 1: Show command
+  if (step === "command") {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>分析项目</CardTitle>
+          <CardDescription>复制指令到 Claude Code 执行，然后粘贴结果</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <pre>{command}</pre>
+          <Button onClick={() => setStep("waiting")}>
+            我已执行，现在粘贴结果
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  // Step 2: Paste result
+  if (step === "waiting") {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>粘贴分析结果</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <textarea
+            value={userInput}
+            onChange={(e) => setUserInput(e.target.value)}
+            rows={10}
+            placeholder="粘贴 Claude Code 的输出..."
+          />
+          <Button
+            onClick={() => {
+              const parsed = parseOutput(userInput);
+              if (parsed) {
+                setAnalysis(parsed);
+                setStep("result");
+              }
+            }}
+            disabled={!userInput.trim()}
+          >
+            解析结果
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  // Step 3: Show result + proceed
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>分析结果</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <p>项目类型: {analysis?.projectType}</p>
+        <Button onClick={() => onNext(analysis!, [])}>
+          下一步
+        </Button>
+      </CardContent>
+    </Card>
+  );
 }
+```
 
+### Step 4: Minimal Backend (Optional)
+
+**For Tauri apps, you may only need**:
+```rust
 #[tauri::command]
 pub fn copy_to_clipboard(text: String) -> Result<(), String> {
-    // Use Tauri API or system clipboard
+    // Use Tauri clipboard API
     Ok(())
 }
 
 #[tauri::command]
 pub fn save_config(config: UserConfig) -> Result<(), String> {
-    // Save config to local file for future use
-    let config_dir = dirs::config_dir()
-        .ok_or("Cannot get config directory")?
-        .join("your-app-name");
-
-    fs::create_dir_all(&config_dir)
-        .map_err(|e| format!("Failed to create config directory: {}", e))?;
-
-    let config_file = config_dir.join("last-config.json");
-    let json = serde_json::to_string_pretty(&config)
-        .map_err(|e| format!("Failed to serialize config: {}", e))?;
-
-    fs::write(&config_file, json)
-        .map_err(|e| format!("Failed to write config: {}", e))?;
-
+    // Save to local file
     Ok(())
+}
+
+#[tauri::command]
+pub fn load_config() -> Result<UserConfig, String> {
+    // Load from local file
+    Ok(default_config)
 }
 ```
 
-### Phase 4: Implement React Component
-
-```tsx
-import { useState, useEffect } from "react";
-import { invoke } from "@tauri-apps/api/core";
-
-export function PromptGenerator() {
-  const [config, setConfig] = useState<UserConfig>({
-    targetPath: "",
-    mcpMode: "full",
-    envMode: "template",
-    installSkills: true,
-    skillName: "project-init-boilerplate"
-  });
-
-  const [prompt, setPrompt] = useState<string>("");
-  const [copied, setCopied] = useState(false);
-
-  // Real-time prompt generation
-  useEffect(() => {
-    invoke<string>("generate_command", { config })
-      .then(setPrompt)
-      .catch(console.error);
-  }, [config]);
-
-  // Copy to clipboard
-  const handleCopy = async () => {
-    try {
-      await invoke("copy_to_clipboard", { text: prompt });
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch (err) {
-      console.error("Copy failed:", err);
-    }
-  };
-
-  // Save config
-  const handleSave = async () => {
-    try {
-      await invoke("save_config", { config });
-      alert("Configuration saved!");
-    } catch (err) {
-      console.error("Save failed:", err);
-    }
-  };
-
-  return (
-    <div className="generator">
-      <h2>Configuration Parameters</h2>
-
-      <ConfigForm value={config} onChange={setConfig} />
-
-      <h2>Generated Command</h2>
-      <textarea
-        value={prompt}
-        onChange={(e) => setPrompt(e.target.value)}
-        rows={15}
-        placeholder="View and edit the generated command here..."
-      />
-
-      <div className="actions">
-        <button onClick={handleCopy}>
-          {copied ? "✓ Copied" : "Copy Command"}
-        </button>
-        <button onClick={handleSave}>Save Configuration</button>
-      </div>
-
-      <div className="instructions">
-        <h3>Usage Instructions</h3>
-        <ol>
-          <li>Configure the parameters above</li>
-          <li>Click "Copy Command"</li>
-          <li>Open Claude Code terminal</li>
-          <li>Paste command (Ctrl+V / Cmd+V)</li>
-          <li>Wait for Claude Code to complete execution</li>
-        </ol>
-      </div>
-    </div>
-  );
-}
+**Register commands**:
+```rust
+invoke_handler(tauri::generate_handler![
+    copy_to_clipboard,
+    save_config,
+    load_config,
+])
 ```
 
 ## Command Design Best Practices
 
 ### DO ✓
 
-- Use numbered steps (【Step 1】, 【Step 2】...)
+- Use numbered steps with Chinese labels (【第一步】, 【第二步】...)
 - Specify files to read explicitly
 - Inject user configuration as parameters
 - Provide complete context and expectations
 - Reference specific skill names
+- Request JSON output for easy parsing
 
 ### DON'T ✗
 
@@ -349,23 +412,25 @@ export function PromptGenerator() {
 
 **Example - Good Prompt**:
 ```
-Please help me initialize the target project: cd "/path/to/project"
+请帮我初始化目标项目：
 
-[Step 1: Project Analysis]
-Read and analyze key project files:
-- package.json (JavaScript/Node.js)
-- requirements.txt or pyproject.toml (Python)
-- Cargo.toml (Rust)
-- go.mod (Go)
-- Configuration files (.env.example, config.*, etc.)
+cd "/path/to/project"
 
-[Step 2: Task Execution]
-Based on analysis and user configuration, execute:
-- MCP configuration: full
-- Environment variables: template
-- Skills installation: true
+【第一步：项目分析】
+项目信息：
+- 项目类型：react-app
+- 编程语言：TypeScript
+- 框架：React
 
-Please strictly follow the project-init-boilerplate skill requirements.
+【第二步：Skills 安装】
+从技能市场安装以下技能：
+1. vercel-react-best-practices
+2. web-design-guidelines
+
+【第三步：MCP 配置】
+配置模式：minimal (3 个核心服务器)
+
+请严格按照 project-init-boilerplate skill 的要求执行。
 ```
 
 **Example - Bad Prompt**:
@@ -373,38 +438,74 @@ Please strictly follow the project-init-boilerplate skill requirements.
 Help me set up this project. Install the MCP stuff and configure the environment.
 ```
 
-## User Workflow
+## Common Patterns
 
-Standard user journey:
+### Pattern: Result Parsing
 
-1. Open GUI application
-2. Select/configure target project
-3. Select MCP configuration mode
-4. Select environment variable mode
-5. Choose whether to install Skills
-6. Review generated command (editable)
-7. Click "Copy Command"
-8. Open Claude Code terminal
-9. Paste command (Ctrl+V / Cmd+V)
-10. Claude Code executes task
-11. Review execution results
+**When**: User needs to paste Claude Code output back to GUI
 
-## Applicability Criteria
+**Implementation**:
+```typescript
+// Flexible parsing - try JSON, then key-value, then defaults
+function parseOutput(output: string): ParsedResult | null {
+  // 1. Try JSON
+  const jsonMatch = output.match(/\{[\s\S]*\}/);
+  if (jsonMatch) {
+    try {
+      return JSON.parse(jsonMatch[0]);
+    } catch {}
+  }
 
-### Use This Pattern When ✓
+  // 2. Extract key-value pairs
+  const result: Record<string, string> = {};
+  for (const line of output.split("\n")) {
+    const match = line.match(/(\w+)[:：]\s*(.+)/);
+    if (match) {
+      result[match[1]] = match[2];
+    }
+  }
 
-- Multi-step configuration (many parameters, complex logic)
-- Users unfamiliar with command-line (lower barrier)
-- Need standardized workflows (avoid human error)
-- Need to save/load configuration templates (improve efficiency)
-- Long command execution time (not instant feedback)
+  return Object.keys(result).length > 0 ? result : null;
+}
+```
 
-### Don't Use This Pattern When ✗
+### Pattern: Progressive Disclosure
 
-- Simple single-command operations (CLI is faster)
-- Millisecond-level response needed (manual paste too slow)
-- Need batch automation (use scripts instead)
-- Users are experienced developers (may prefer CLI)
+**When**: Complex workflows that feel overwhelming all at once
+
+**Implementation**:
+```typescript
+// Show only what's needed for current step
+if (step === "analyze") {
+  return <AnalyzeStep onNext={(result) => {
+    setAnalysis(result);
+    setStep("configure");
+  }} />;
+}
+
+if (step === "configure") {
+  return <ConfigureStep analysis={analysis} onNext={() => {
+    setStep("generate");
+  }} />;
+}
+```
+
+### Pattern: Real-time Preview
+
+**When**: Users need to see how config affects output
+
+**Implementation**:
+```typescript
+const [config, setConfig] = useState(defaultConfig);
+const prompt = generatePrompt(config, analysis);
+
+return (
+  <>
+    <ConfigForm value={config} onChange={setConfig} />
+    <pre>{prompt}</pre>
+  </>
+);
+```
 
 ## Common Issues and Solutions
 
@@ -420,39 +521,28 @@ Standard user journey:
 
 **A**: Use the `cd` command in the prompt:
 ```
-Please help me process the target project: cd "/path/to/project"
+cd "/path/to/project" && [command]
 ```
 Claude Code will switch directory first, then execute operations.
 
 ### Q3: How to handle different OS path formats?
 
-**A**: Format paths when generating commands:
-```rust
-fn format_path_for_prompt(path: &str) -> String {
-    // Windows path handling
-    #[cfg(target_os = "windows")]
-    {
-        path.replace('\\', "/")  // Claude prefers Unix style
-    }
-    // Unix paths unchanged
-    #[cfg(not(target_os = "windows"))]
-    {
-        path.to_string()
-    }
-}
+**A**: Claude Code handles both formats correctly. Use standard format:
+```typescript
+const command = `cd "${targetPath}" && analyze`;
 ```
 
 ### Q4: How to debug generated commands?
 
 **A**:
-1. View generated command in GUI
+1. View generated command in GUI (editable textarea)
 2. Copy to text editor for inspection
 3. Manually test in Claude Code
 4. Adjust template based on results
 
 ### Q5: Which frontend frameworks are supported?
 
-**A**: Theoretically any framework:
+**A**: Any framework works:
 - **React** - Example code uses React
 - **Vue** - Similar component structure
 - **Svelte** - Simpler component model
@@ -460,7 +550,109 @@ fn format_path_for_prompt(path: &str) -> String {
 
 The key is the command generation logic; the frontend framework is just a presentation layer.
 
+### Q6: Do I need backend code?
+
+**A**: For most cases, no! Frontend can generate command strings directly.
+
+**Backend is only needed for**:
+- Saving/loading config to disk
+- Copy to clipboard (or use navigator.clipboard)
+- File system access
+
+### Q7: How to handle parsing errors?
+
+**A**: Provide fallback and user override:
+```typescript
+const parsed = parseOutput(userInput);
+if (parsed) {
+  setAnalysis(parsed);
+} else {
+  // Show error and offer manual input or skip option
+  setShowParseError(true);
+}
+```
+
+## Anti-Patterns to Avoid
+
+### ❌ Don't: Auto-execute commands
+
+```typescript
+// BAD - Executing commands in GUI
+const execute = async () => {
+  const result = await invoke("execute_command", { command });
+  // Loses user control and visibility
+};
+```
+
+### ❌ Don't: Complex backend state management
+
+```rust
+// BAD - Complex state in backend
+static INIT_STATE: Mutex<Option<InitState>> = Mutex::const_new(None);
+
+// Better: Keep state in frontend
+```
+
+### ❌ Don't: Hard-coded prompt templates in backend
+
+```rust
+// BAD - Template in Rust
+let prompt = format!("...", config);
+
+// Better: Generate in frontend where it's easier to iterate
+```
+
+## Quick Reference
+
+### Frontend-First Architecture
+
+```
+┌─────────────────────────────────────────────┐
+│  Frontend (React/Vue/etc.)                  │
+│  ├─ Config collection                       │
+│  ├─ Command generation (pure functions)     │
+│  ├─ Result parsing (pure functions)         │
+│  └─ UI components                           │
+└─────────────────────────────────────────────┘
+                    │
+                    │ (optional: save config, clipboard)
+                    ▼
+┌─────────────────────────────────────────────┐
+│  Backend (Optional - Tauri/Electron)        │
+│  ├─ Save/load config                        │
+│  ├─ File system access                      │
+│  └─ Clipboard operations                    │
+└─────────────────────────────────────────────┘
+```
+
+### Component Structure
+
+```
+Wizard (orchestrator)
+├── WelcomeStep
+├── ProjectStep (file/directory selection)
+├── AnalyzeStep (generate → paste → parse)
+├── ConfigureStep (multi-option selection)
+└── GenerateStep (show final command)
+```
+
+### Data Flow
+
+```
+User Input → Config State → Command Generator → Display → Copy
+                                                          ↓
+                                                    Claude Code
+                                                          ↓
+                                                    Result Output → Copy → Paste → Parse → Next Step
+```
+
 ## Resources
+
+### assets/
+
+**Template files:**
+- `assets/react_template/` - React + Tauri boilerplate
+- `assets/config_schema.json` - Configuration validation schema
 
 ### scripts/
 
@@ -473,9 +665,3 @@ The key is the command generation logic; the frontend framework is just a presen
 - `references/tauri_best_practices.md` - Tauri development guidelines
 - `references/prompt_patterns.md` - Prompt design patterns
 - `references/ui_components.md` - UI component recommendations
-
-### assets/
-
-**Template files:**
-- `assets/react_template/` - React + Tauri boilerplate
-- `assets/config_schema.json` - Configuration validation schema
