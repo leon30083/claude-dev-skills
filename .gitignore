@@ -50,3 +50,28 @@ node_modules/
 dist/
 build/
 *.log
+
+# Tauri
+project-init-gui/src-tauri/target/
+project-init-gui/node_modules/
+
+# Rust build artifacts
+*.pdb
+*.rmeta
+*.rlib
+
+# Archive files
+*.tar.gz
+*.zip
+*.rar
+
+# Claude local settings
+.claude/settings.local.json
+.claude/**/*.tar.gz
+
+# Temporary files
+nul
+*.tmp
+
+# Development notes
+开发时对话.md

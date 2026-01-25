@@ -2,7 +2,7 @@
 
 > 🚀 AI 辅助开发 Skills 套装 - 一键初始化生产级项目
 
-[![Version](https://img.shields.io/badge/version-2.4.0-blue.svg)](https://github.com/leon30083/project-init)
+[![Version](https://img.shields.io/badge/version-0.2.0--GUI-blue.svg)](https://github.com/leon30083/project-init)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
 
 ## 简介
@@ -15,7 +15,7 @@
 - 🔐 **环境变量管理** - 智能检测并复制配置
 - 🧠 **Vibe Coding 方法论** - 规划驱动的 AI 结对编程
 
-## 包含的 Skills（7 个）
+## 包含的 Skills（8 个）
 
 | Skill | 描述 | 核心功能 |
 |-------|------|----------|
@@ -26,17 +26,32 @@
 | **skill-evolution-manager** | 经验迭代管理 | 从使用中学习，让 Skills 自我进化 |
 | **glm-mcp-helper** | GLM MCP 配置助手 | 网络搜索、网页提取、视觉理解 |
 | **github-to-skills** | GitHub 仓库转换工厂 | 将 GitHub 项目自动化转换为 Skill |
+| **claude-code-gui-generator** | GUI 生成器 | 为 Claude Code CLI 创建图形界面 |
 
 ## 快速开始
 
-### 方式一：Git Clone（推荐）
+### 方式一：GUI 界面（推荐）🆕
+
+```bash
+# 启动图形界面
+cd project-init-gui
+npm run tauri:dev
+
+# 在 GUI 中：
+# 1. 选择"初始化向导"
+# 2. 配置 MCP 和环境变量
+# 3. 实时查看初始化进度
+# 4. 复制生成的指令到 Claude Code 执行
+```
+
+### 方式二：Git Clone
 
 ```bash
 # 在您的项目根目录执行
 git clone https://github.com/leon30083/project-init.git .claude/skills
 ```
 
-### 方式二：安装脚本
+### 方式三：安装脚本
 
 ```bash
 curl -sSL https://raw.githubusercontent.com/leon30083/project-init/main/install.sh | bash
@@ -61,7 +76,7 @@ say "帮我初始化项目（不含 .env）"
 
 1. ✅ **检测 MCP 状态** - 分析已连接的 MCP 服务器
 2. ✅ **同步配置文件** - 生成 mcp_config.json 和 .env.example
-3. ✅ **安装 7 个 Skills** - 无条件完整安装所有核心 Skills
+3. ✅ **安装 8 个 Skills** - 无条件完整安装所有核心 Skills
 4. ✅ **初始化知识库** - 创建 memory-bank/（5 个文档 + 3 个提示词）
 5. ✅ **生成开发规范** - 创建 CLAUDE.md
 6. ✅ **生成项目文档** - 动态生成 docs/（5 个核心文档）
@@ -89,7 +104,7 @@ Phase 2: 配置同步
     └─ 智能环境变量处理（v2.4）
     ↓
 Phase 2.5: Skills 安装
-    └─ 安装 7 个核心 Skills
+    └─ 安装 8 个核心 Skills
     ↓
 Phase 3: 知识库初始化
     ├─ 创建 memory-bank/ 目录
@@ -115,14 +130,15 @@ Phase 6: 验证检查
 your-project/
 ├── .claude/
 │   ├── mcp_config.json          # 10 个 MCP 服务器配置
-│   └── skills/                  # 7 个核心 Skills
+│   └── skills/                  # 8 个核心 Skills
 │       ├── project-init-boilerplate/
 │       ├── vibe-coding-cn/
 │       ├── skill-creator/
 │       ├── skill-manager/
 │       ├── skill-evolution-manager/
 │       ├── glm-mcp-helper/
-│       └── github-to-skills/
+│       ├── github-to-skills/
+│       └── claude-code-gui-generator/
 ├── memory-bank/                 # 项目知识库
 │   ├── prd.md                   # 产品需求文档
 │   ├── tech-stack.md            # 技术栈文档
@@ -269,9 +285,38 @@ your-project/
 
 ---
 
+### claude-code-gui-generator
+
+**GUI 生成器 - 配置收集 + 指令生成 + 手动粘贴模式**
+
+**核心理念**：
+> 为 Claude Code CLI 工具创建图形界面，降低复杂工作流的使用门槛
+
+**核心功能**：
+- ✅ 配置收集界面
+- ✅ 结构化指令生成
+- ✅ 实时预览和编辑
+- ✅ Master Directory Strategy（母版目录策略）
+
+**触发短语**：
+- `创建 GUI 工具`
+- `构建 Tauri 应用`
+- `设计配置界面`
+
+**适用场景**：
+- 项目初始化工具
+- 代码生成器
+- 文档生成器
+- 测试运行器
+- 部署工具
+
+**参考实现**：`project-init-gui/`
+
+---
+
 ## 完整工作流
 
-五个 Skills + 一个方法论协同工作：
+七个 Skills + 一个方法论协同工作：
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
@@ -281,17 +326,22 @@ your-project/
 1️⃣ 初始化阶段
    project-init-boilerplate → 完整环境（MCP + Skills + 文档 + 知识库）
          ↓
+   [GUI 选项] project-init-gui → 可视化配置 + 指令生成
+         ↓
 2️⃣ 规划阶段
    vibe-coding-cn → 规划驱动开发、文档即上下文
          ↓
 3️⃣ 执行阶段
-   使用 MCP 工具 + 7 个 Skills → 高效开发
+   使用 MCP 工具 + 8 个 Skills → 高效开发
          ↓
 4️⃣ 迭代阶段
    skill-evolution-manager → 记录经验、持续优化
          ↓
 5️⃣ 维护阶段
    skill-manager → 检查更新、批量升级
+         ↓
+6️⃣ 工具扩展
+   claude-code-gui-generator → 创建自定义 GUI 工具
          ↓
    循环改进 🔄
 ```
@@ -392,11 +442,21 @@ MIT License - 详见 [LICENSE](./LICENSE)
 
 ---
 
-**版本**: 2.4.0
-**最后更新**: 2026-01-24
+**版本**: 0.2.0-GUI
+**最后更新**: 2026-01-25
 **仓库**: https://github.com/leon30083/project-init
 
 ## 更新日志
+
+### v0.2.0 (2026-01-25) - GUI 版本 🎉
+- ✅ **新增**: project-init-gui - Tauri 桌面应用
+- ✅ **新增**: claude-code-gui-generator skill（第 8 个 skill）
+- ✅ **新增**: 技能市场集成（skills.sh API）
+- ✅ **新增**: 7 阶段初始化向导（Detect、McpConfig、Skills、EnvConfig、Memory、Docs、Market）
+- ✅ **新增**: MCP 可视化配置界面
+- ✅ **新增**: 实时进度跟踪和日志显示
+- ✅ **新增**: 配置保存和加载功能
+- ✅ **改进**: 支持 GUI 和 CLI 两种使用方式
 
 ### v2.4.0 (2026-01-24) - 智能环境变量处理 🎉
 - ✅ **新增**: setup-env.sh - 智能环境变量配置脚本
