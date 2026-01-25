@@ -2,7 +2,7 @@
 
 > 🚀 AI 辅助开发 Skills 套装 - 一键初始化生产级项目
 
-[![Version](https://img.shields.io/badge/version-2.4.0-blue.svg)](https://github.com/leon30083/project-init)
+[![Version](https://img.shields.io/badge/version-2.5.0-blue.svg)](https://github.com/leon30083/project-init)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
 
 ## 简介
@@ -14,6 +14,7 @@
 - 📚 **智能文档生成** - 基于项目信息动态生成文档
 - 🔐 **环境变量管理** - 智能检测并复制配置
 - 🧠 **Vibe Coding 方法论** - 规划驱动的 AI 结对编程
+- 🌐 **技能市场集成** - 接入 12,000+ 社区技能库（v2.5 新增）
 
 ## 包含的 Skills（7 个）
 
@@ -65,7 +66,8 @@ say "帮我初始化项目（不含 .env）"
 4. ✅ **初始化知识库** - 创建 memory-bank/（5 个文档 + 3 个提示词）
 5. ✅ **生成开发规范** - 创建 CLAUDE.md
 6. ✅ **生成项目文档** - 动态生成 docs/（5 个核心文档）
-7. ✅ **环境变量处理** - 智能复制或创建 .env 模板
+7. ✅ **技能市场集成** - 接入 skills.sh，推荐和安装社区技能（v2.5 新增）
+8. ✅ **环境变量处理** - 智能复制或创建 .env 模板
 
 ### 创建新 Skill
 
@@ -102,6 +104,12 @@ Phase 4: 开发规范生成
     ↓
 Phase 5: 文档生成 ← 新增 v2.3
     └─ 动态生成 docs/（5 个文档）
+    ↓
+Phase 7: 技能市场集成 ← 新增 v2.5
+    ├─ 从 skills.sh 获取排行榜
+    ├─ 推荐相关技能（基于项目类型）
+    ├─ 使用 add-skill 安装社区技能
+    └─ 安装 Vercel 官方技能
     ↓
 Phase 6: 验证检查
     └─ 验证所有组件完整性
@@ -145,7 +153,7 @@ your-project/
 
 ## Skills 详细说明
 
-### project-init-boilerplate（v2.4）
+### project-init-boilerplate（v2.5）
 
 **一键初始化生产级 AI 辅助开发环境**
 
@@ -155,13 +163,25 @@ your-project/
 - ✅ 动态文档生成（5 个文档）
 - ✅ 知识库初始化
 - ✅ 环境变量智能处理
+- ✅ **技能市场集成**（v2.5 新增）
+- ✅ **5 个新增脚本**（v2.5 新增）
+
+**新增脚本（v2.5）**：
+- `skills-market.sh` - 技能市场集成
+- `install-community-skill.sh` - 社区技能安装
+- `package-skill.sh` - 技能打包工具
+- `validate-skill.sh` - 技能格式验证
+- `secure-install.sh` - 安全安装逻辑
 
 **触发短语**：
 - `帮我初始化项目` - 智能模式
 - `帮我初始化项目（包含 .env）` - 强制复制环境变量
 - `帮我初始化项目（不含 .env）` - 只创建模板
+- `检查技能市场` ← 新增 v2.5
+- `安装热门技能` ← 新增 v2.5
+- `推荐 React 技能` ← 新增 v2.5
 
-**版本**: v2.4
+**版本**: v2.5
 
 ---
 
@@ -335,6 +355,54 @@ your-project/
 - 不是复制母版仓库的模板
 - 每个项目的文档都是独特的
 
+## 技能市场集成（v2.5 新增）🌐
+
+### 功能概览
+
+集成 [skills.sh](https://skills.sh) API，接入 **12,000+** 社区技能库。
+
+### 核心能力
+
+| 功能 | 说明 |
+|------|------|
+| **排行榜** | 从 skills.sh 获取热门技能排行 |
+| **智能推荐** | 基于项目类型推荐相关技能 |
+| **一键安装** | 使用 add-skill CLI 快速安装 |
+| **跨平台支持** | 支持 Claude Code、Cursor、Codex 等 15+ Agent |
+
+### 推荐技能
+
+| 项目类型 | 推荐技能 | 安装量 |
+|---------|---------|--------|
+| Next.js | vercel-react-best-practices | 45,000+ |
+| React | vercel-react-best-practices | 45,000+ |
+| Vue | web-design-guidelines | 33,000+ |
+| 通用 | web-design-guidelines | 33,000+ |
+
+### 使用示例
+
+```bash
+# 查看技能排行榜
+say "检查技能市场"
+
+# 安装热门技能
+say "安装热门技能"
+
+# 获取项目类型推荐
+say "推荐 React 技能"
+```
+
+### 依赖工具
+
+部分功能需要额外工具（可选）：
+
+| 工具 | 用途 | 安装 |
+|------|------|------|
+| **jq** | 美化 JSON 输出 | `pacman -S jq` |
+| **zip** | 打包技能为 .zip | `pacman -S zip` |
+
+> 💡 **注意**：这些工具是可选的。脚本会在工具缺失时提供备用方案或友好的错误提示。
+
 ## Vibe Coding 方法论
 
 ### 核心原则
@@ -392,11 +460,52 @@ MIT License - 详见 [LICENSE](./LICENSE)
 
 ---
 
-**版本**: 2.4.0
+**版本**: 2.5.0
 **最后更新**: 2026-01-24
 **仓库**: https://github.com/leon30083/project-init
 
 ## 更新日志
+
+### v2.5.0 (2026-01-24) - 技能市场集成 🌐
+
+**重大更新**：集成 skills.sh、add-skill 和 agent-skills，扩展项目初始化能力。
+
+#### 新增功能
+
+- ✅ **Phase 7: 技能市场集成**
+  - 集成 skills.sh API（12,000+ 技能库）
+  - 智能推荐技能（基于项目类型）
+  - 使用 add-skill CLI 安装社区技能
+  - 支持 Vercel 官方技能
+
+- ✅ **5 个新增脚本**
+  - `skills-market.sh` - 技能市场集成（排行榜、推荐）
+  - `install-community-skill.sh` - add-skill CLI 集成
+  - `package-skill.sh` - 技能打包工具（.zip 分发）
+  - `validate-skill.sh` - 技能格式验证
+  - `secure-install.sh` - 安全安装逻辑（路径消毒）
+
+- ✅ **3 个新增触发短语**
+  - "检查技能市场" - 显示排行榜和推荐
+  - "安装热门技能" - 安装社区热门技能
+  - "推荐 React 技能" - 获取类型相关推荐
+
+#### 改进
+
+- ✅ 优化 package-skill.sh 查找路径逻辑
+- ✅ 修复正则表达式 bug（skill-creator 不再变成 kill-creator）
+- ✅ 优化 skills-market.sh JSON 输出（无 jq 时也能显示表格）
+- ✅ 添加依赖工具安装文档
+
+#### 测试
+
+- ✅ 完整初始化流程测试通过（vercel-skill 项目）
+- ✅ 所有 5 个新脚本功能验证通过
+- ✅ PR 成功合并到 main 分支
+
+---
+
+### v2.4.0 (2026-01-24) - 智能环境变量处理 🎉
 
 ### v2.4.0 (2026-01-24) - 智能环境变量处理 🎉
 - ✅ **新增**: setup-env.sh - 智能环境变量配置脚本
