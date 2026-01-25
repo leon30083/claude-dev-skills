@@ -1,303 +1,15 @@
-use crate::types::init::{InitConfig, InitPhase, InitPhaseInfo, InitProgress, InitResult};
-use serde_json::json;
+use crate::types::init::InitConfig;
+use crate::commands::skills::{skills_market_recommend, SkillInfo};
 use std::path::PathBuf;
-use std::process::{Command, Stdio};
-use tauri::{AppHandle, Emitter};
-use tokio::sync::Mutex;
+use std::process::Command;
+use std::fs;
 use tokio::task::spawn_blocking;
 use tokio::time::{timeout, Duration};
 
-// 全局初始化状态
-static INIT_STATE: Mutex<Option<InitState>> = Mutex::const_new(None);
-
-
-struct InitState {
-    current_phase: InitPhase,
-    phases: Vec<InitPhaseInfo>,
-    start_time: std::time::Instant,
-}
-
-// 阶段定义
-fn get_phase_definitions() -> Vec<InitPhaseInfo> {
-    vec![
-        InitPhaseInfo {
-            id: InitPhase::Detect,
-            name: "状态检测".to_string(),
-            description: "检测项目状态和环境".to_string(),
-            status: "pending".to_string(),
-            progress: 0,
-            logs: vec![],
-            error: None,
-        },
-        InitPhaseInfo {
-            id: InitPhase::McpConfig,
-            name: "MCP 配置".to_string(),
-            description: "配置 Model Context Protocol 服务器".to_string(),
-            status: "pending".to_string(),
-            progress: 0,
-            logs: vec![],
-            error: None,
-        },
-        InitPhaseInfo {
-            id: InitPhase::Skills,
-            name: "Skills 安装".to_string(),
-            description: "安装核心 Skills".to_string(),
-            status: "pending".to_string(),
-            progress: 0,
-            logs: vec![],
-            error: None,
-        },
-        InitPhaseInfo {
-            id: InitPhase::EnvConfig,
-            name: "环境变量配置".to_string(),
-            description: "配置 .env 文件".to_string(),
-            status: "pending".to_string(),
-            progress: 0,
-            logs: vec![],
-            error: None,
-        },
-        InitPhaseInfo {
-            id: InitPhase::Memory,
-            name: "知识库初始化".to_string(),
-            description: "初始化 Memory MCP 知识库".to_string(),
-            status: "pending".to_string(),
-            progress: 0,
-            logs: vec![],
-            error: None,
-        },
-        InitPhaseInfo {
-            id: InitPhase::Docs,
-            name: "文档生成".to_string(),
-            description: "生成项目文档".to_string(),
-            status: "pending".to_string(),
-            progress: 0,
-            logs: vec![],
-            error: None,
-        },
-        InitPhaseInfo {
-            id: InitPhase::Market,
-            name: "技能市场".to_string(),
-            description: "配置技能市场".to_string(),
-            status: "pending".to_string(),
-            progress: 0,
-            logs: vec![],
-            error: None,
-        },
-        InitPhaseInfo {
-            id: InitPhase::Complete,
-            name: "完成".to_string(),
-            description: "初始化完成".to_string(),
-            status: "pending".to_string(),
-            progress: 0,
-            logs: vec![],
-            error: None,
-        },
-    ]
-}
-
+/// Analyze target project and recommend skills
+/// Returns project analysis + recommended skills from skills.sh API
 #[tauri::command]
-pub async fn start_init(
-    app: AppHandle,
-    config: InitConfig,
-) -> Result<(), String> {
-    // 检查是否已有初始化在运行
-    let mut state_guard = INIT_STATE.lock().await;
-    if state_guard.is_some() {
-        return Err("已有初始化任务正在运行".to_string());
-    }
-
-    // 初始化状态
-    *state_guard = Some(InitState {
-        current_phase: InitPhase::Detect,
-        phases: get_phase_definitions(),
-        start_time: std::time::Instant::now(),
-    });
-    drop(state_guard);
-
-    // 在后台执行初始化
-    let app_clone = app.clone();
-    tokio::spawn(async move {
-        if let Err(e) = run_init(&app_clone, config).await {
-            let _ = app_clone.emit("init:error", json!({
-                "phase": "unknown",
-                "error": e.to_string()
-            }));
-        }
-    });
-
-    Ok(())
-}
-
-#[tauri::command]
-pub async fn cancel_init() -> Result<(), String> {
-    let mut state_guard = INIT_STATE.lock().await;
-    *state_guard = None;
-    Ok(())
-}
-
-#[tauri::command]
-pub async fn get_init_progress() -> Result<InitProgress, String> {
-    let state_guard = INIT_STATE.lock().await;
-    let state = state_guard.as_ref().ok_or("没有正在运行的初始化")?;
-
-    let total_phases = state.phases.len();
-    let completed_phases = state.phases.iter()
-        .filter(|p| p.status == "completed")
-        .count();
-    let overall_progress = if total_phases > 0 {
-        (completed_phases * 100) / total_phases
-    } else {
-        0
-    };
-
-    Ok(InitProgress {
-        current_phase: state.current_phase.clone(),
-        phases: state.phases.clone(),
-        overall_progress: overall_progress as u32,
-        is_complete: state.current_phase == InitPhase::Complete,
-        has_error: state.phases.iter().any(|p| p.status == "error"),
-    })
-}
-
-async fn run_init(app: &AppHandle, config: InitConfig) -> Result<(), String> {
-    // 验证目标路径
-    let target_path = PathBuf::from(&config.target_path);
-    if !target_path.exists() {
-        return Err(format!("目标路径不存在: {}", config.target_path));
-    }
-
-    eprintln!("========================================");
-    eprintln!("启动 Claude Code CLI 进行项目初始化");
-    eprintln!("========================================");
-    eprintln!("目标路径: {}", config.target_path);
-
-    // 获取母版目录（skill-manager）
-    let master_dir = std::env::current_dir()
-        .map_err(|e| format!("无法获取当前目录: {}", e))?
-        .ancestors()
-        .nth(2)  // src-tauri -> project-init-gui -> skill-manager
-        .ok_or("无法找到母版目录")?
-        .to_path_buf();
-
-    eprintln!("母版目录（Claude Code 工作目录）: {:?}", master_dir);
-
-    // 更新状态：开始检测
-    update_phase(app, InitPhase::Detect, "running", 0, "启动 Claude Code CLI...\n正在调用 Claude 分析项目...").await?;
-
-    // 构造智能初始化提示词
-    // 要求 Claude 先分析项目，再生成定制化方案
-    let short_prompt = format!(
-        "请帮我分析和初始化目标项目：cd \"{}\"\n\
-        \n\
-        【第一步：项目分析】\n\
-        读取并分析项目的关键文件（package.json, requirements.txt, Cargo.toml等），确定：\n\
-        - 项目类型和用途\n\
-        - 编程语言和框架\n\
-        - 已有依赖和工具\n\
-        \n\
-        【第二步：生成初始化方案】\n\
-        根据分析结果，生成符合项目需求的初始化方案：\n\
-        - MCP配置（{}）\n\
-        - 环境变量（{}）\n\
-        - Skills（{}）\n\
-        - 知识库（{}）\n\
-        \n\
-        请严格按照 project-init-boilerplate skill 的要求执行完整的初始化流程。",
-        config.target_path,
-        config.mcp_mode,
-        config.env_mode,
-        if config.install_skills { "安装核心Skills" } else { "跳过Skills" },
-        if config.init_memory { "初始化Memory知识库" } else { "跳过知识库" }
-    );
-
-    eprintln!("提示词: {}", short_prompt);
-    eprintln!("========================================");
-
-    // 启动 Claude Code CLI - 在母版目录运行
-    let output = spawn_blocking(move || {
-        Command::new("claude")
-            .args(["--print", "--output-format=json", &short_prompt])
-            .current_dir(&master_dir)
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped())
-            .output()
-    }).await
-        .map_err(|e| format!("等待 Claude Code 完成: {}", e))?
-        .map_err(|e| format!("Claude Code 执行失败: {}", e))?;
-
-    // 解析输出
-    if output.status.success() {
-        let stdout = String::from_utf8_lossy(&output.stdout);
-        eprintln!("Claude Code 输出成功:");
-        eprintln!("{}", stdout);
-
-        // 尝试解析 JSON 输出
-        if let Ok(json_output) = serde_json::from_str::<serde_json::Value>(&stdout) {
-            if let Some(result) = json_output.get("result").and_then(|r| r.as_str()) {
-                // 发送日志到 GUI
-                let _ = app.emit("init:log", json!({
-                    "message": format!("Claude Code 响应:\n{}", result),
-                    "level": "info"
-                }));
-
-                // 解析结果并更新进度
-                parse_and_update_progress(app, result).await?;
-            }
-        }
-
-        // 标记所有阶段为完成
-        update_phase(app, InitPhase::McpConfig, "completed", 100, "✅ MCP 配置完成").await?;
-        update_phase(app, InitPhase::Skills, "completed", 100, "✅ Skills 安装完成").await?;
-        update_phase(app, InitPhase::EnvConfig, "completed", 100, "✅ 环境变量配置完成").await?;
-        update_phase(app, InitPhase::Memory, "completed", 100, "✅ 知识库初始化完成").await?;
-        update_phase(app, InitPhase::Docs, "completed", 100, "✅ 文档生成完成").await?;
-        update_phase(app, InitPhase::Market, "completed", 100, "✅ 技能市场配置完成").await?;
-        update_phase(app, InitPhase::Detect, "completed", 100, "✅ 项目初始化完成！").await?;
-        update_phase(app, InitPhase::Complete, "completed", 100, "🎉 全部完成！").await?;
-
-        // 发送完成事件
-        let state_guard = INIT_STATE.lock().await;
-        let state = state_guard.as_ref().unwrap();
-        let duration = state.start_time.elapsed().as_millis() as u32;
-
-        let result = InitResult {
-            success: true,
-            completed_phases: state.phases.iter()
-                .filter(|p| p.status == "completed")
-                .map(|p| p.id.clone())
-                .collect(),
-            failed_phase: None,
-            error: None,
-            summary: serde_json::json!({
-                "mcpServers": get_mcp_server_count(&config.mcp_mode),
-                "skillsInstalled": if config.install_skills { 7 } else { 0 },
-                "duration": duration,
-                "claudeOutput": stdout.to_string()
-            }),
-        };
-
-        drop(state_guard);
-        let _ = app.emit("init:complete", result);
-
-        eprintln!("========================================");
-        eprintln!("项目初始化完成！");
-        eprintln!("耗时: {} 秒", duration as f64 / 1000.0);
-        eprintln!("========================================");
-
-        Ok(())
-    } else {
-        let stderr = String::from_utf8_lossy(&output.stderr);
-        eprintln!("Claude Code 执行失败:");
-        eprintln!("{}", stderr);
-        Err(format!("Claude Code 执行失败: {}", stderr))
-    }
-}
-
-// 构造初始化提示词
-
-/// 分析目标项目 - 使用 Claude Code CLI
-#[tauri::command]
-pub async fn analyze_project(target_path: String) -> Result<serde_json::Value, String> {
+pub async fn analyze_and_recommend(target_path: String) -> Result<serde_json::Value, String> {
     let target = PathBuf::from(&target_path);
     if !target.exists() {
         return Err(format!("目标路径不存在: {}", target_path));
@@ -305,193 +17,337 @@ pub async fn analyze_project(target_path: String) -> Result<serde_json::Value, S
 
     eprintln!("[分析] 目标路径: {}", target_path);
 
-    // 先检查 claude 命令是否存在
-    let claude_exists = Command::new("where")
-        .arg("claude")
-        .output()
-        .map(|o| o.status.success())
-        .unwrap_or(false);
+    // Step 1: Detect project type
+    let project_info = detect_project_type_local(&target_path).await?;
+    eprintln!("[分析] 项目类型: {:?}", project_info);
 
-    if !claude_exists {
-        eprintln!("[分析] claude 命令不存在，返回默认配置");
-        return Ok(serde_json::json!({
-            "path": target_path,
-            "type": "generic",
-            "language": "Unknown",
-            "framework": null,
-            "dependencies": [],
-            "recommendedSkills": ["web-design-guidelines"],
-            "warning": "Claude Code CLI 未安装，使用默认配置"
-        }));
-    }
+    // Step 2: Get recommended skills from skills.sh API
+    let recommended = match skills_market_recommend(target_path.clone()).await {
+        Ok(recommended_skills) => {
+            eprintln!("[分析] 从 API 获取到 {} 个推荐技能", recommended_skills.skills.len());
+            recommended_skills.skills
+        }
+        Err(e) => {
+            eprintln!("[分析] API 获取失败: {}, 使用本地推荐", e);
+            get_fallback_recommended_skills(&project_info.project_type)
+        }
+    };
 
-    eprintln!("[分析] claude 命令存在，尝试分析...");
-
-    // 尝试调用 claude，3秒超时
-    let result = timeout(
+    // Step 3: Try to call Claude Code CLI for additional analysis (3 second timeout)
+    let claude_analysis = timeout(
         Duration::from_secs(3),
         spawn_blocking(move || {
             Command::new("claude")
                 .args(["--print", "--output-format=json", "分析项目类型和框架"])
                 .current_dir(target)
-                .stdout(Stdio::piped())
-                .stderr(Stdio::piped())
+                .stdout(std::process::Stdio::piped())
+                .stderr(std::process::Stdio::piped())
                 .output()
         })
     ).await;
 
-    // 处理结果：超时、错误或成功都返回默认配置
-    // result 是 Result<Result<Result<Output, io::Error>, JoinError>, Elapsed>
-    let default_json = || serde_json::json!({
-        "path": target_path,
-        "type": "generic",
-        "language": "Unknown",
-        "framework": null,
-        "dependencies": [],
-        "recommendedSkills": ["web-design-guidelines"]
-    });
-
-    match result {
-        Ok(timeout_result) => {
-            // timeout_result: Result<Result<Output, io::Error>, JoinError>
-            match timeout_result {
-                Ok(io_result) => {
-                    // io_result: Result<Output, io::Error>
-                    match io_result {
-                        Ok(output) => {
-                            if output.status.success() {
-                                eprintln!("[分析] 成功");
-                            } else {
-                                eprintln!("[分析] 命令返回失败");
-                            }
-                            Ok(default_json())
-                        }
-                        Err(e) => {
-                            eprintln!("[分析] 命令执行失败: {:?}", e);
-                            let mut j = default_json();
-                            j["warning"] = serde_json::json!("分析失败，使用默认配置");
-                            Ok(j)
-                        }
-                    }
-                }
-                Err(e) => {
-                    eprintln!("[分析] 任务失败: {:?}", e);
-                    let mut j = default_json();
-                    j["warning"] = serde_json::json!("任务失败，使用默认配置");
-                    Ok(j)
-                }
+    let mut additional_info = serde_json::Map::new();
+    if let Ok(Ok(Ok(output))) = claude_analysis {
+        if output.status.success() {
+            let stdout = String::from_utf8_lossy(&output.stdout);
+            if let Ok(json_val) = serde_json::from_str::<serde_json::Value>(&stdout) {
+                additional_info = json_val.as_object().cloned().unwrap_or_default();
             }
         }
-        Err(_) => {
-            eprintln!("[分析] 超时，返回默认配置");
-            let mut j = default_json();
-            j["warning"] = serde_json::json!("分析超时，使用默认配置");
-            Ok(j)
+    }
+
+    // Build response
+    let response = serde_json::json!({
+        "path": target_path,
+        "projectType": project_info.project_type,
+        "language": project_info.language,
+        "framework": project_info.framework,
+        "dependencies": project_info.dependencies,
+        "recommendedSkills": recommended,
+        "additionalInfo": additional_info
+    });
+
+    eprintln!("[分析] 分析完成: {} 个推荐技能", recommended.len());
+    Ok(response)
+}
+
+/// Detect project type locally (without Claude Code CLI)
+async fn detect_project_type_local(path: &str) -> Result<ProjectTypeInfo, String> {
+    let target = PathBuf::from(path);
+
+    // Check for package.json
+    let package_json = target.join("package.json");
+    if package_json.exists() {
+        let content = fs::read_to_string(&package_json)
+            .map_err(|e| format!("Failed to read package.json: {}", e))?;
+
+        let json: serde_json::Value = serde_json::from_str(&content)
+            .map_err(|_| "Failed to parse package.json".to_string())?;
+
+        // Get dependencies
+        let deps = json.get("dependencies")
+            .and_then(|d| d.as_object())
+            .or_else(|| json.get("devDependencies").and_then(|d| d.as_object()));
+
+        let dependencies: Vec<String> = deps
+            .map(|d| d.keys().cloned().collect())
+            .unwrap_or_default();
+
+        // Check for specific frameworks
+        if let Some(deps) = deps {
+            if deps.contains_key("next") {
+                return Ok(ProjectTypeInfo {
+                    project_type: "nextjs-app".to_string(),
+                    framework: Some("Next.js".to_string()),
+                    language: Some("TypeScript".to_string()),
+                    dependencies,
+                });
+            } else if deps.contains_key("react") {
+                return Ok(ProjectTypeInfo {
+                    project_type: "react-app".to_string(),
+                    framework: Some("React".to_string()),
+                    language: Some("TypeScript".to_string()),
+                    dependencies,
+                });
+            } else if deps.contains_key("vue") {
+                return Ok(ProjectTypeInfo {
+                    project_type: "vue-app".to_string(),
+                    framework: Some("Vue".to_string()),
+                    language: Some("TypeScript".to_string()),
+                    dependencies,
+                });
+            } else if deps.contains_key("electron") {
+                return Ok(ProjectTypeInfo {
+                    project_type: "electron-app".to_string(),
+                    framework: Some("Electron".to_string()),
+                    language: Some("TypeScript".to_string()),
+                    dependencies,
+                });
+            }
         }
+
+        return Ok(ProjectTypeInfo {
+            project_type: "nodejs-app".to_string(),
+            framework: Some("Node.js".to_string()),
+            language: Some("JavaScript".to_string()),
+            dependencies,
+        });
+    }
+
+    // Check for go.mod
+    if target.join("go.mod").exists() {
+        return Ok(ProjectTypeInfo {
+            project_type: "go-service".to_string(),
+            framework: Some("Go".to_string()),
+            language: Some("Go".to_string()),
+            dependencies: vec![],
+        });
+    }
+
+    // Check for pyproject.toml
+    if target.join("pyproject.toml").exists() || target.join("requirements.txt").exists() {
+        return Ok(ProjectTypeInfo {
+            project_type: "python-package".to_string(),
+            framework: Some("Python".to_string()),
+            language: Some("Python".to_string()),
+            dependencies: vec![],
+        });
+    }
+
+    // Check for Cargo.toml
+    if target.join("Cargo.toml").exists() {
+        return Ok(ProjectTypeInfo {
+            project_type: "rust-cli".to_string(),
+            framework: Some("Rust".to_string()),
+            language: Some("Rust".to_string()),
+            dependencies: vec![],
+        });
+    }
+
+    // Default
+    Ok(ProjectTypeInfo {
+        project_type: "generic".to_string(),
+        framework: None,
+        language: None,
+        dependencies: vec![],
+    })
+}
+
+/// Get fallback recommended skills
+fn get_fallback_recommended_skills(project_type: &str) -> Vec<SkillInfo> {
+    let skill_names = match project_type {
+        "nextjs-app" => vec![
+            "vercel-react-best-practices",
+            "web-design-guidelines",
+            "vercel-deploy-claimable",
+        ],
+        "react-app" => vec![
+            "vercel-react-best-practices",
+            "web-design-guidelines",
+        ],
+        "vue-app" => vec![
+            "web-design-guidelines",
+        ],
+        _ => vec!["web-design-guidelines"],
+    };
+
+    skill_names.iter().map(|&name| SkillInfo {
+        name: name.to_string(),
+        description: get_skill_description(name),
+        installs: 0,
+        source: "Recommended".to_string(),
+        category: get_skill_category(name),
+        installed: false,
+    }).collect()
+}
+
+/// Get skill description
+fn get_skill_description(name: &str) -> String {
+    match name {
+        "vercel-react-best-practices" =>
+            "React and Next.js performance optimization guidelines from Vercel Engineering".to_string(),
+        "web-design-guidelines" =>
+            "Review UI code for Web Interface Guidelines compliance".to_string(),
+        "vercel-deploy-claimable" =>
+            "One-click deploy to Vercel platform".to_string(),
+        "github-to-skills" =>
+            "Automated factory for converting GitHub repositories into specialized AI skills".to_string(),
+        "glm-mcp-helper" =>
+            "Guide for configuring and using GLM (Zhipu AI) MCP servers".to_string(),
+        "skill-creator" =>
+            "Guide for creating effective skills".to_string(),
+        "project-init-boilerplate" =>
+            "智能项目初始化 Skill".to_string(),
+        _ => format!("{} - Community Skill", name),
     }
 }
 
-// 解析 Claude Code 输出并更新进度
-async fn parse_and_update_progress(app: &AppHandle, output: &str) -> Result<(), String> {
-    // 简单的进度推断逻辑
-    let lines: Vec<&str> = output.lines().collect();
-
-    for line in lines {
-        let line = line.trim();
-        if line.is_empty() {
-            continue;
-        }
-
-        eprintln!("进度: {}", line);
-
-        let line_lower = line.to_lowercase();
-
-        // 根据关键词推断当前阶段
-        if line_lower.contains("检测") || line_lower.contains("detect") || line_lower.contains("分析") {
-            update_phase(app, InitPhase::Detect, "running", 10, line).await?;
-        } else if line_lower.contains("mcp") || line_lower.contains("配置") {
-            update_phase(app, InitPhase::McpConfig, "running", 25, line).await?;
-        } else if line_lower.contains("skill") && (line_lower.contains("安装") || line_lower.contains("复制")) {
-            update_phase(app, InitPhase::Skills, "running", 50, line).await?;
-        } else if line_lower.contains("env") || line_lower.contains("环境") {
-            update_phase(app, InitPhase::EnvConfig, "running", 65, line).await?;
-        } else if line_lower.contains("memory") || line_lower.contains("知识") {
-            update_phase(app, InitPhase::Memory, "running", 75, line).await?;
-        } else if line_lower.contains("文档") || line_lower.contains("doc") {
-            update_phase(app, InitPhase::Docs, "running", 90, line).await?;
-        } else if line_lower.contains("完成") || line_lower.contains("成功") {
-            update_phase(app, InitPhase::Complete, "running", 100, line).await?;
-        }
-
-        // 发送日志事件
-        let _ = app.emit("init:log", json!({
-            "message": line,
-            "level": "info"
-        }));
+/// Get skill category
+fn get_skill_category(name: &str) -> String {
+    match name {
+        "vercel-react-best-practices" | "web-design-guidelines" => "Frontend".to_string(),
+        "vercel-deploy-claimable" => "Deployment".to_string(),
+        "github-to-skills" | "skill-creator" => "Development".to_string(),
+        "glm-mcp-helper" => "MCP".to_string(),
+        "project-init-boilerplate" => "Initialization".to_string(),
+        _ => "General".to_string(),
     }
-
-    Ok(())
 }
 
-// 辅助函数：更新阶段状态
-async fn update_phase(
-    app: &AppHandle,
-    phase: InitPhase,
-    status: &str,
-    progress: u32,
-    message: &str,
-) -> Result<(), String> {
-    let mut state_guard = INIT_STATE.lock().await;
-    let state = state_guard.as_mut().ok_or("初始化状态未找到")?;
+/// Generate Claude Code initialization prompt
+/// This is the core new function - generates a structured prompt for Claude Code
+#[tauri::command]
+pub async fn generate_init_prompt(
+    config: InitConfig,
+    project_analysis: serde_json::Value,
+) -> Result<String, String> {
+    let target_path = &config.target_path;
 
-    state.current_phase = phase.clone();
+    // Extract project info from analysis
+    let project_type = project_analysis.get("projectType")
+        .and_then(|v| v.as_str())
+        .unwrap_or("generic");
 
-    if let Some(phase_info) = state.phases.iter_mut().find(|p| p.id == phase) {
-        phase_info.status = status.to_string();
-        phase_info.progress = progress;
-        if !message.is_empty() {
-            phase_info.logs.push(message.to_string());
+    let language = project_analysis.get("language")
+        .and_then(|v| v.as_str())
+        .unwrap_or("Unknown");
+
+    let framework = project_analysis.get("framework")
+        .and_then(|v| v.as_str());
+
+    let dependencies: Vec<String> = project_analysis.get("dependencies")
+        .and_then(|v| v.as_array())
+        .map(|arr| arr.iter().filter_map(|v| v.as_str().map(String::from)).collect())
+        .unwrap_or_default();
+
+    let _recommended_skills: Vec<String> = project_analysis.get("recommendedSkills")
+        .and_then(|v| v.as_array())
+        .map(|arr| arr.iter().filter_map(|v| v.as_str().map(String::from)).collect())
+        .unwrap_or_default();
+
+    // Extract selected skills from config
+    let selected_skills: Vec<String> = config.selected_skills.unwrap_or_default();
+
+    // Build the prompt
+    let mut prompt = String::new();
+
+    prompt.push_str("请帮我初始化目标项目：\n\n");
+    prompt.push_str(&format!("cd \"{}\"\n\n", target_path));
+
+    // Step 1: Project Analysis
+    prompt.push_str("【第一步：项目分析】\n");
+    prompt.push_str("读取并分析项目的关键文件，确定：\n");
+    prompt.push_str(&format!("- 项目类型：{}\n", project_type));
+    prompt.push_str(&format!("- 编程语言：{}\n", language));
+    if let Some(fw) = framework {
+        prompt.push_str(&format!("- 框架：{}\n", fw));
+    }
+    if !dependencies.is_empty() {
+        prompt.push_str(&format!("- 主要依赖：{}\n", dependencies.join(", ")));
+    }
+    prompt.push_str("\n");
+
+    // Step 2: Skills Installation
+    if !selected_skills.is_empty() {
+        prompt.push_str("【第二步：Skills 安装】\n");
+        prompt.push_str("从技能市场安装以下技能：\n");
+        for (i, skill) in selected_skills.iter().enumerate() {
+            prompt.push_str(&format!("{}. {}\n", i + 1, skill));
         }
+        prompt.push_str("\n");
     }
 
-    // 发送进度更新
-    let total_phases = state.phases.len();
-    let completed_phases = state.phases.iter()
-        .filter(|p| p.status == "completed")
-        .count();
-    let overall_progress = if total_phases > 0 {
-        (completed_phases * 100) / total_phases
+    // Step 3: MCP Configuration
+    prompt.push_str(&format!("【第三步：MCP 配置】\n"));
+    prompt.push_str(&format!("配置模式：{} (", config.mcp_mode));
+    let mcp_count = match config.mcp_mode.as_str() {
+        "minimal" => "3 个核心服务器",
+        "all" => "10 个服务器",
+        _ => "自定义",
+    };
+    prompt.push_str(mcp_count);
+    prompt.push_str(")\n");
+    prompt.push_str("请配置 .claude/mcp_config.json 文件\n\n");
+
+    // Step 4: Environment Variables
+    prompt.push_str(&format!("【第四步：环境变量】\n"));
+    prompt.push_str(&format!("配置模式：{}\n", config.env_mode));
+    match config.env_mode.as_str() {
+        "auto" => prompt.push_str("检测源 .env 并询问是否复制\n"),
+        "with" => prompt.push_str("从源复制环境变量\n"),
+        "without" => prompt.push_str("仅创建 .env.example 模板\n"),
+        _ => {}
+    }
+    prompt.push_str("\n");
+
+    // Step 5: Memory Initialization
+    prompt.push_str("【第五步：知识库初始化】\n");
+    if config.init_memory {
+        prompt.push_str("DO 初始化 Memory MCP 知识库\n");
+        prompt.push_str("创建项目实体和相关知识节点\n");
     } else {
-        0
-    };
+        prompt.push_str("DO NOT 初始化 Memory MCP 知识库\n");
+    }
+    prompt.push_str("\n");
 
-    let progress_obj = InitProgress {
-        current_phase: phase.clone(),
-        phases: state.phases.clone(),
-        overall_progress: overall_progress as u32,
-        is_complete: false,
-        has_error: false,
-    };
+    // Final instruction
+    prompt.push_str("请严格按照 project-init-boilerplate skill 的要求执行完整的初始化流程。\n");
 
-    let _ = app.emit("init:progress", progress_obj);
-    let _ = app.emit("init:log", json!({
-        "phase": phase,
-        "message": message,
-        "level": "info"
-    }));
-
-    Ok(())
+    Ok(prompt)
 }
 
-/// 生成手动初始化命令
+/// Get manual init command (kept for backward compatibility)
 #[tauri::command]
 pub async fn get_manual_init_command(target_path: String, config: InitConfig) -> Result<String, String> {
-    // 使用简化的提示词，避免命令行参数过长
     let short_prompt = format!(
         "帮我初始化项目。MCP模式：{}，环境变量模式：{}，安装Skills：{}，初始化知识库：{}。请严格按照 project-init-boilerplate skill 的要求执行初始化。",
         config.mcp_mode,
         config.env_mode,
-        if config.install_skills { "是" } else { "否" },
+        if config.selected_skills.as_ref().map_or(false, |s| !s.is_empty()) {
+            format!("是 ({})", config.selected_skills.unwrap_or_default().join(", "))
+        } else {
+            "否".to_string()
+        },
         if config.init_memory { "是" } else { "否" }
     );
 
@@ -504,361 +360,11 @@ pub async fn get_manual_init_command(target_path: String, config: InitConfig) ->
     Ok(command)
 }
 
-fn get_mcp_server_count(mode: &str) -> u32 {
-    match mode {
-        "all" => 10,
-        "minimal" => 3,
-        _ => 0,
-    }
-}
-
-/// 在新终端窗口中打开 Claude Code 交互模式
-/// 步骤：
-/// 1. 打开新终端窗口
-/// 2. cd 到母版目录（skill-manager）
-/// 3. 设置 PATH（包含 npm 目录）
-/// 4. 运行 claude 进入交互模式
-/// 5. 使用唯一窗口标题以便后续定位
-#[tauri::command]
-pub async fn open_in_new_terminal(target_path: String, _config: InitConfig) -> Result<String, String> {
-    // 获取母版目录（skill-manager）
-    let master_dir = std::env::current_dir()
-        .map_err(|e| format!("无法获取当前目录: {}", e))?
-        .ancestors()
-        .nth(2)  // src-tauri -> project-init-gui -> skill-manager
-        .ok_or("无法找到母版目录")?
-        .to_path_buf();
-
-    // 获取 npm 目录（用于 PATH）
-    let npm_path = std::env::var("NPM_HOME")
-        .or_else(|_| std::env::var("APPDATA").map(|appdata| format!("{}\\npm", appdata)))
-        .unwrap_or_else(|_| r"C:\Users\leon3\AppData\Roaming\npm".to_string());
-
-    eprintln!("========================================");
-    eprintln!("在新终端窗口中打开 Claude Code");
-    eprintln!("母版目录: {:?}", master_dir);
-    eprintln!("目标路径: {}", target_path);
-    eprintln!("NPM 路径: {}", npm_path);
-    eprintln!("========================================");
-
-    // 使用唯一窗口标题
-    let window_title = "CLAUDE_INIT_TERMINAL_2025";
-
-    #[cfg(target_os = "windows")]
-    {
-        let master_dir_str = master_dir.to_string_lossy();
-
-        // 创建临时批处理文件，设置窗口标题
-        let bat_content = format!(
-            "@echo off\r\ntitle {}\r\ncd /d \"{}\"\r\nset PATH=%PATH%;{}\r\nclaude\r\n",
-            window_title, master_dir_str, npm_path
-        );
-
-        // 写入临时文件
-        use std::io::Write;
-        let temp_dir = std::env::temp_dir();
-        let bat_file = temp_dir.join("claude_init.bat");
-        let mut file = std::fs::File::create(&bat_file)
-            .map_err(|e| format!("无法创建批处理文件: {}", e))?;
-        file.write_all(bat_content.as_bytes())
-            .map_err(|e| format!("无法写入批处理文件: {}", e))?;
-
-        eprintln!("批处理文件: {:?}", bat_file);
-        eprintln!("窗口标题: {}", window_title);
-
-        // 尝试使用 Windows Terminal
-        let wt_result = Command::new("wt")
-            .args([
-                "--title",
-                window_title,
-                "-d",
-                &master_dir_str,
-                "cmd",
-                "/K",
-                &bat_file.to_string_lossy().to_string()
-            ])
-            .spawn();
-
-        if wt_result.is_ok() {
-            eprintln!("已在 Windows Terminal 中打开 Claude Code 交互模式");
-            return Ok(window_title.to_string());
-        }
-
-        // 回退到 cmd
-        Command::new("cmd")
-            .args([
-                "/C",
-                "start",
-                window_title,
-                "cmd",
-                "/K",
-                &bat_file.to_string_lossy().to_string()
-            ])
-            .spawn()
-            .map_err(|e| format!("无法启动新终端: {}", e))?;
-
-        eprintln!("已在 cmd 中打开 Claude Code 交互模式");
-        Ok(window_title.to_string())
-    }
-
-    #[cfg(target_os = "macos")]
-    {
-        Command::new("osascript")
-            .args([
-                "-e",
-                &format!(
-                    "tell application \"Terminal\" to do script \"cd '{}' && export PATH=$PATH:$HOME/.npm-global/bin && claude\"",
-                    master_dir.to_string_lossy()
-                )
-            ])
-            .spawn()
-            .map_err(|e| format!("无法启动新终端: {}", e))?;
-
-        eprintln!("已在 Terminal 中打开 Claude Code 交互模式");
-        Ok(master_dir.to_string_lossy().to_string())
-    }
-
-    #[cfg(target_os = "linux")]
-    {
-        Command::new("gnome-terminal")
-            .args([
-                "--working-directory",
-                &master_dir.to_string_lossy(),
-                "--",
-                "sh",
-                "-c",
-                "export PATH=$PATH:$HOME/.npm-global/bin && claude"
-            ])
-            .spawn()
-            .map_err(|e| format!("无法启动新终端: {}", e))?;
-
-        eprintln!("已在 gnome-terminal 中打开 Claude Code 交互模式");
-        Ok(master_dir.to_string_lossy().to_string())
-    }
-
-    #[cfg(not(any(target_os = "windows", target_os = "macos", target_os = "linux")))]
-    {
-        Err("不支持的操作系统".to_string())
-    }
-}
-
-/// 将初始化指令发送到指定的终端窗口
-/// 通过窗口标题定位终端，激活后发送指令
-#[tauri::command]
-pub async fn send_init_command_to_terminal(target_path: String, config: InitConfig) -> Result<String, String> {
-    // 获取终端窗口标题
-    let window_title = "CLAUDE_INIT_TERMINAL_2025";
-
-    // 构造智能初始化指令
-    // 要求 Claude 先分析项目，再生成定制化方案
-    let init_command = format!(
-        "请帮我分析和初始化目标项目，步骤如下：\n\
-        \n\
-        1. 【项目分析】首先切换到目标项目目录：cd \"{}\"\n\
-        \n\
-        2. 【读取文件】读取并分析以下关键文件（如果存在）：\n\
-           - package.json (JavaScript/Node.js)\n\
-           - requirements.txt or pyproject.toml (Python)\n\
-           - Cargo.toml (Rust)\n\
-           - go.mod (Go)\n\
-           - pom.xml (Maven/Java)\n\
-           - 配置文件（.env.example, config.*, *.config.js/ts 等）\n\
-           \n\
-        3. 【确定项目信息】根据读取的文件，确定：\n\
-           - 项目类型（Web应用、CLI工具、库等）\n\
-           - 编程语言和框架\n\
-           - 已安装的依赖和开发工具\n\
-           - 项目的特殊需求或约束\n\
-           \n\
-        4. 【生成初始化方案】根据分析结果，生成定制化的初始化任务：\n\
-           - MCP配置：选择适合项目的MCP服务器（MCP模式：{}）\n\
-           - 环境变量：根据项目需求配置.env（环境变量模式：{}）\n\
-           - Skills安装：安装项目相关的Skills（{}）\n\
-           - 知识库：初始化Memory MCP知识库（{}）\n\
-           \n\
-        请开始分析并初始化项目，确保初始化方案符合实际项目需求。",
-        target_path,
-        config.mcp_mode,
-        config.env_mode,
-        if config.install_skills { "安装核心Skills" } else { "跳过Skills安装" },
-        if config.init_memory { "初始化知识库" } else { "跳过知识库初始化" }
-    );
-
-    eprintln!("========================================");
-    eprintln!("发送初始化指令到终端窗口");
-    eprintln!("窗口标题: {}", window_title);
-    eprintln!("指令: {}", init_command);
-    eprintln!("========================================");
-
-    #[cfg(target_os = "windows")]
-    {
-        // PowerShell 脚本：
-        // 1. 复制到剪贴板
-        // 2. 找到指定标题的窗口
-        // 3. 激活窗口
-        // 4. 发送 Ctrl+V 粘贴
-        // 5. 发送 Enter 执行
-        let ps_script = format!(
-            r#"
-            # 复制到剪贴板
-            Set-Clipboard -Value '{}'
-
-            # 等待一小段时间
-            Start-Sleep -Milliseconds 200
-
-            # 查找并激活窗口
-            $windowTitle = "{}"
-            $window = Get-Process | Where-Object {{
-                $_.MainWindowTitle -eq $windowTitle -and $_.ProcessName -eq "cmd"
-            }} | Select-Object -First 1
-
-            if ($window) {{
-                # 激活窗口
-                $wshell = New-Object -ComObject WScript.Shell
-                $wshell.AppActivate($window.MainWindowTitle)
-
-                # 等待窗口激活
-                Start-Sleep -Milliseconds 300
-
-                # 发送 Ctrl+V (粘贴)
-                $wshell.SendKeys("^(v)")
-
-                # 等待粘贴完成
-                Start-Sleep -Milliseconds 300
-
-                # 发送 Enter (执行)
-                $wshell.SendKeys("{{ENTER}}")
-
-                Write-Host "指令已发送到窗口: $windowTitle"
-            }} else {{
-                Write-Error "未找到标题为 '$windowTitle' 的窗口"
-                exit 1
-            }}
-            "#,
-            init_command.replace('\'', "''").replace('"', "`\""),
-            window_title
-        );
-
-        let output = Command::new("powershell")
-            .args([
-                "-NoProfile",
-                "-Command",
-                &ps_script
-            ])
-            .output()
-            .map_err(|e| format!("执行 PowerShell 失败: {}", e))?;
-
-        if !output.status.success() {
-            let stderr = String::from_utf8_lossy(&output.stderr);
-            return Err(format!("发送指令失败: {}", stderr));
-        }
-
-        eprintln!("指令已发送到终端窗口: {}", window_title);
-        Ok(init_command)
-    }
-
-    #[cfg(target_os = "macos")]
-    {
-        // macOS: 使用 AppleScript
-        let script = format!(
-            r#"
-            set theCommand to "{}"
-
-            # 复制到剪贴板
-            set the clipboard to theCommand
-
-            # 查找并激活 Terminal 窗口
-            tell application "System Events"
-                set terminalProcesses to every process whose name is "Terminal"
-                repeat with proc in terminalProcesses
-                    try
-                        tell proc
-                            if frontmost then
-                                set windowName to name of window 1
-                                if windowName contains "{}" then
-                                    # 发送 Cmd+V (粘贴)
-                                    keystroke "v" using command down
-                                    # 等待粘贴
-                                    delay 0.3
-                                    # 发送 Return (执行)
-                                    keystroke return
-                                    return
-                                end if
-                            end if
-                        end tell
-                    end try
-                end repeat
-            end tell
-            "#,
-            init_command.replace('"', "\\\"").replace('\\', "\\\\"),
-            window_title
-        );
-
-        Command::new("osascript")
-            .args(["-e", &script])
-            .output()
-            .map_err(|e| format!("执行 AppleScript 失败: {}", e))?;
-
-        eprintln!("指令已发送到终端窗口: {}", window_title);
-        Ok(init_command)
-    }
-
-    #[cfg(target_os = "linux")]
-    {
-        // Linux: 使用 xdotool 和 xclip
-        // 先复制到剪贴板
-        Command::new("xclip")
-            .args(["-selection", "clipboard"])
-            .arg(&init_command)
-            .output()
-            .map_err(|e| format!("无法复制到剪贴板: {}", e))?;
-
-        // 查找并激活窗口
-        let window_search = format!(
-            "xdotool search --name \"{}\" | head -1",
-            window_title
-        );
-
-        let window_id_output = Command::new("sh")
-            .args(["-c", &window_search])
-            .output()
-            .map_err(|e| format!("查找窗口失败: {}", e))?;
-
-        let window_id = String::from_utf8_lossy(&window_id_output.stdout).trim();
-        if window_id.is_empty() {
-            return Err(format!("未找到窗口: {}", window_title));
-        }
-
-        // 激活窗口
-        Command::new("xdotool")
-            .args(["windowactivate", window_id])
-            .spawn()
-            .map_err(|e| format!("激活窗口失败: {}", e))?;
-
-        // 等待激活
-        std::thread::sleep(std::time::Duration::from_millis(300));
-
-        // 发送 Ctrl+Shift+V (粘贴)
-        Command::new("xdotool")
-            .args(["key", "Control+Shift+v"])
-            .spawn()
-            .map_err(|e| format!("发送粘贴按键失败: {}", e))?;
-
-        // 等待粘贴
-        std::thread::sleep(std::time::Duration::from_millis(300));
-
-        // 发送 Return (执行)
-        Command::new("xdotool")
-            .args(["key", "Return"])
-            .spawn()
-            .map_err(|e| format!("发送回车键失败: {}", e))?;
-
-        eprintln!("指令已发送到终端窗口: {}", window_title);
-        Ok(init_command)
-    }
-
-    #[cfg(not(any(target_os = "windows", target_os = "macos", target_os = "linux")))]
-    {
-        Err("不支持的操作系统".to_string())
-    }
+// Type definitions
+#[derive(Debug, Clone)]
+struct ProjectTypeInfo {
+    project_type: String,
+    framework: Option<String>,
+    language: Option<String>,
+    dependencies: Vec<String>,
 }

@@ -55,6 +55,8 @@ pub struct InitConfig {
     pub install_skills: bool,
     #[serde(rename = "initMemory")]
     pub init_memory: bool,
+    #[serde(rename = "selectedSkills", skip_serializing_if = "Option::is_none")]
+    pub selected_skills: Option<Vec<String>>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

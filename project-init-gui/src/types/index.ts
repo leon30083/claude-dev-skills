@@ -55,6 +55,18 @@ export interface CopyEnvResult {
 }
 
 // Init Types - 初始化相关类型
+
+// 项目分析结果
+export interface ProjectAnalysis {
+  path: string;
+  projectType: string;
+  language: string;
+  framework?: string;
+  dependencies: string[];
+  recommendedSkills: SkillInfo[];
+  additionalInfo?: Record<string, unknown>;
+}
+
 export interface InitConfig {
   // 目标项目路径
   targetPath: string;
@@ -67,6 +79,8 @@ export interface InitConfig {
   installSkills: boolean;
   // 知识库配置
   initMemory: boolean;
+  // 选择的技能
+  selectedSkills?: string[];
 }
 
 // 初始化阶段定义

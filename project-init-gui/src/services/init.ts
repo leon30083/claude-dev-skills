@@ -1,210 +1,103 @@
-import { invoke } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
 import type {
   InitConfig,
-  InitProgress,
-  InitResult,
-  InitPhaseInfo,
-  InitPhase,
+  ProjectAnalysis,
 } from "@/types";
 
-// 初始化阶段信息定义
-export const INIT_PHASES: Record<InitPhase, InitPhaseInfo> = {
-  detect: {
-    id: "detect",
-    name: "状态检测",
-    description: "检测项目状态和环境",
-    status: "pending",
-    progress: 0,
-    logs: [],
-  },
-  mcp_config: {
-    id: "mcp_config",
-    name: "MCP 配置",
-    description: "配置 Model Context Protocol 服务器",
-    status: "pending",
-    progress: 0,
-    logs: [],
-  },
-  skills: {
-    id: "skills",
-    name: "Skills 安装",
-    description: "安装核心 Skills",
-    status: "pending",
-    progress: 0,
-    logs: [],
-  },
-  env_config: {
-    id: "env_config",
-    name: "环境变量配置",
-    description: "配置 .env 文件",
-    status: "pending",
-    progress: 0,
-    logs: [],
-  },
-  memory: {
-    id: "memory",
-    name: "知识库初始化",
-    description: "初始化 Memory MCP 知识库",
-    status: "pending",
-    progress: 0,
-    logs: [],
-  },
-  docs: {
-    id: "docs",
-    name: "文档生成",
-    description: "生成项目文档",
-    status: "pending",
-    progress: 0,
-    logs: [],
-  },
-  market: {
-    id: "market",
-    name: "技能市场",
-    description: "配置技能市场",
-    status: "pending",
-    progress: 0,
-    logs: [],
-  },
-  complete: {
-    id: "complete",
-    name: "完成",
-    description: "初始化完成",
-    status: "pending",
-    progress: 0,
-    logs: [],
-  },
-};
-
 /**
- * 开始初始化项目
+ * Copy text to clipboard
  */
-export async function startInit(config: InitConfig): Promise<void> {
-  await invoke("start_init", { config });
+export async function copyToClipboard(text: string): Promise<void> {
+  await navigator.clipboard.writeText(text);
 }
 
 /**
- * 取消初始化
+ * Generate Claude Code CLI instruction for project analysis
  */
-export async function cancelInit(): Promise<void> {
-  await invoke("cancel_init");
+export function generateAnalyzeCommand(targetPath: string): string {
+  return `cd "${targetPath}" && 分析项目类型、框架和主要依赖，返回 JSON 格式`;
 }
 
 /**
- * 获取当前初始化进度
+ * Generate Claude Code CLI instruction for skills recommendation
  */
-export async function getInitProgress(): Promise<InitProgress> {
-  return await invoke("get_init_progress");
+export function generateRecommendSkillsCommand(projectType: string): string {
+  return `推荐适合 ${projectType} 项目的 Claude Code Skills，返回 JSON 格式`;
 }
 
 /**
- * 监听初始化进度更新
+ * Generate full initialization prompt for Claude Code
  */
-export function listenInitProgress(
-  callback: (progress: InitProgress) => void
-): Promise<() => void> {
-  const unlisten = listen<InitProgress>("init:progress", (event) => {
-    callback(event.payload);
-  });
-  return unlisten;
-}
+export function generateInitPrompt(
+  config: InitConfig,
+  projectAnalysis: ProjectAnalysis
+): string {
+  const targetPath = config.targetPath;
+  const selectedSkills = config.selectedSkills || [];
 
-/**
- * 监听初始化日志
- */
-export function listenInitLogs(
-  callback: (log: { phase: InitPhase; message: string; level: string }) => void
-): Promise<() => void> {
-  const unlisten = listen("init:log", (event) => {
-    callback(event.payload as any);
-  });
-  return unlisten;
-}
+  // Build the prompt
+  let prompt = "";
 
-/**
- * 监听初始化完成
- */
-export function listenInitComplete(
-  callback: (result: InitResult) => void
-): Promise<() => void> {
-  const unlisten = listen<InitResult>("init:complete", (event) => {
-    callback(event.payload);
-  });
-  return unlisten;
-}
+  prompt += `请帮我初始化目标项目：\n\n`;
+  prompt += `cd "${targetPath}"\n\n`;
 
-/**
- * 监听初始化错误
- */
-export function listenInitError(
-  callback: (error: { phase: InitPhase; error: string }) => void
-): Promise<() => void> {
-  const unlisten = listen("init:error", (event) => {
-    callback(event.payload as any);
-  });
-  return unlisten;
-}
-
-/**
- * 分析目标项目
- */
-export async function analyzeProject(targetPath: string): Promise<any> {
-  return await invoke("analyze_project", { targetPath });
-}
-
-/**
- * 获取手动初始化命令
- */
-export async function getManualInitCommand(
-  targetPath: string,
-  config: InitConfig
-): Promise<string> {
-  return await invoke("get_manual_init_command", { targetPath, config });
-}
-
-/**
- * 在终端中打开目标目录
- * @deprecated 请使用 openInNewTerminal 代替
- */
-export async function openInTerminal(targetPath: string): Promise<void> {
-  if (process.platform === "win32") {
-    // Windows: 使用 cmd 打开目录
-    await invoke("plugin:shell|open", {
-      path: targetPath,
-    });
-  } else if (process.platform === "darwin") {
-    // macOS: 使用 Terminal
-    await invoke("plugin:shell|execute", {
-      cmd: "open",
-      args: ["-a", "Terminal", targetPath],
-    });
-  } else {
-    // Linux: 使用 gnome-terminal 或 xterm
-    await invoke("plugin:shell|execute", {
-      cmd: "gnome-terminal",
-      args: ["--working-directory", targetPath],
-    });
+  // Step 1: Project Analysis
+  prompt += `【第一步：项目分析】\n`;
+  prompt += `项目信息：\n`;
+  prompt += `- 项目类型：${projectAnalysis.projectType}\n`;
+  prompt += `- 编程语言：${projectAnalysis.language}\n`;
+  if (projectAnalysis.framework) {
+    prompt += `- 框架：${projectAnalysis.framework}\n`;
   }
-}
+  if (projectAnalysis.dependencies.length > 0) {
+    prompt += `- 主要依赖：${projectAnalysis.dependencies.join(", ")}\n`;
+  }
+  prompt += `\n`;
 
-/**
- * 在新终端窗口中打开并运行 Claude Code 初始化命令
- * Claude Code 将在母版目录（skill-manager）运行，而不是目标目录
- */
-export async function openInNewTerminal(
-  targetPath: string,
-  config: InitConfig
-): Promise<string> {
-  return await invoke("open_in_new_terminal", { targetPath, config });
-}
+  // Step 2: Skills Installation
+  if (selectedSkills.length > 0) {
+    prompt += `【第二步：Skills 安装】\n`;
+    prompt += `从技能市场安装以下技能：\n`;
+    selectedSkills.forEach((skill, i) => {
+      prompt += `${i + 1}. ${skill}\n`;
+    });
+    prompt += `\n`;
+  }
 
-/**
- * 将初始化指令发送到当前活动的终端窗口
- * 使用前提：已经打开终端并进入 Claude Code 交互模式
- */
-export async function sendInitCommandToTerminal(
-  targetPath: string,
-  config: InitConfig
-): Promise<void> {
-  return await invoke("send_init_command_to_terminal", { targetPath, config });
+  // Step 3: MCP Configuration
+  prompt += `【第三步：MCP 配置】\n`;
+  prompt += `配置模式：${config.mcpMode} (`;
+  const mcpCount = config.mcpMode === "minimal" ? "3 个核心服务器" : config.mcpMode === "all" ? "10 个服务器" : "自定义";
+  prompt += `${mcpCount})\n`;
+  prompt += `请配置 .claude/mcp_config.json 文件\n\n`;
+
+  // Step 4: Environment Variables
+  prompt += `【第四步：环境变量】\n`;
+  prompt += `配置模式：${config.envMode}\n`;
+  switch (config.envMode) {
+    case "auto":
+      prompt += `检测源 .env 并询问是否复制\n`;
+      break;
+    case "with":
+      prompt += `从源复制环境变量\n`;
+      break;
+    case "without":
+      prompt += `仅创建 .env.example 模板\n`;
+      break;
+  }
+  prompt += `\n`;
+
+  // Step 5: Memory Initialization
+  prompt += `【第五步：知识库初始化】\n`;
+  if (config.initMemory) {
+    prompt += `DO 初始化 Memory MCP 知识库\n`;
+    prompt += `创建项目实体和相关知识节点\n`;
+  } else {
+    prompt += `DO NOT 初始化 Memory MCP 知识库\n`;
+  }
+  prompt += `\n`;
+
+  // Final instruction
+  prompt += `请严格按照 project-init-boilerplate skill 的要求执行完整的初始化流程。\n`;
+
+  return prompt;
 }
