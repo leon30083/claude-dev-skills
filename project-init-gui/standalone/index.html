@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>项目初始化指令生成器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .header {
+            padding: 32px 32px 24px 32px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .content {
+            padding: 32px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        select-field {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+        }
+
+        select-field:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 32px;
+        }
+
+        .button {
+            flex: 1;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .button-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .button-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .button-secondary {
+            background: #f3f4f6;
+            color: #374151;
+            border: 1px solid #d1d5db;
+        }
+
+        .button-secondary:hover {
+            background: #e5e7eb;
+        }
+
+        .result-section {
+            margin-top: 32px;
+            padding-top: 32px;
+            border-top: 1px solid #e5e7eb;
+            display: none;
+        }
+
+        .result-section.show {
+            display: block;
+        }
+
+        .result-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 12px;
+        }
+
+        .result-box {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .result-content {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 16px;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #1f2937;
+            white-space: pre-wrap;
+            word-break: break-all;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .copy-hint {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 12px;
+            text-align: center;
+        }
+
+        .footer {
+            padding: 24px 32px;
+            border-top: 1px solid #e5e7eb;
+            font-size: 12px;
+            color: #9ca3af;
+            text-align: center;
+        }
+
+        .footer a {
+            color: #6366f1;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* 暗色模式支持 */
+        @media (prefers-color-scheme: dark) {
+            body {
+                background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
+            }
+
+            .container {
+                background: #1f2937;
+                color: #f9fafb;
+            }
+
+            .header h1 {
+                color: #f9fafb;
+            }
+
+            .header p {
+                color: #9ca3af;
+            }
+
+            .form-group label {
+                color: #e5e7eb;
+            }
+
+            .input-field,
+            select-field {
+                background: #374151;
+                color: #f9fafb;
+                border-color: #4b5563;
+            }
+
+            .result-box {
+                background: #111827;
+            }
+
+            .result-content {
+                background: #1f2937;
+                color: #f9fafb;
+            }
+
+            .footer {
+                border-top-color: #374151;
+                color: #6b7280;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>项目初始化指令生成器</h1>
+            <p>为 project-init-boilerplate v2.6 生成结构化的标准指令</p>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <!-- 项目路径 -->
+            <div class="form-group">
+                <label for="projectPath">项目路径 *</label>
+                <input
+                    type="text"
+                    id="projectPath"
+                    class="input-field"
+                    placeholder="例如: D:\user\github\my-project"
+                    required
+                    style="width: 100%;"
+                >
+                <p style="font-size: 12px; color: #6b7280; margin-top: 6px;">
+                    💡 提示：复制路径后粘贴到输入框（Ctrl+V）
+                </p>
+            </div>
+
+            <!-- 环境变量配置 -->
+            <div class="form-group">
+                <label for="envMode">环境变量配置</label>
+                <select id="envMode" class="select-field">
+                    <option value="auto">自动（检测源 .env 并询问）</option>
+                    <option value="with">强制复制（从源复制环境变量）</option>
+                    <option value="without">仅模板（只创建 .env.example）</option>
+                </select>
+            </div>
+
+            <!-- Memory 知识库 -->
+            <div class="form-group">
+                <label for="initMemory">Memory 知识库初始化</label>
+                <select id="initMemory" class="select-field">
+                    <option value="true">是（初始化知识库）</option>
+                    <option value="false">否（跳过知识库初始化）</option>
+                </select>
+            </div>
+
+            <!-- 操作按钮 -->
+            <div class="actions">
+                <button type="button" class="button button-secondary" onclick="resetForm()">
+                    重置
+                </button>
+                <button type="button" class="button button-primary" onclick="generateCommand()">
+                    生成指令
+                </button>
+            </div>
+
+            <!-- 结果展示 -->
+            <div id="resultSection" class="result-section">
+                <div class="result-title">✅ 已生成指令</div>
+                <div class="result-box">
+                    <div id="resultContent" class="result-content"></div>
+                </div>
+                <p class="copy-hint">💡 提示：点击下方的"复制指令"按钮，然后粘贴到 Claude Code 执行</p>
+                <div class="actions">
+                    <button type="button" class="button button-secondary" onclick="editCommand()">
+                        编辑指令
+                    </button>
+                    <button type="button" class="button button-primary" onclick="copyCommand()">
+                        📋 复制指令
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            基于 project-init-boilerplate v2.6 |
+            <a href="https://docs.anthropic.com/claude-code" target="_blank">Claude Code 文档</a>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let generatedCommand = '';
+
+        // 生成指令
+        function generateCommand() {
+            const projectPath = document.getElementById('projectPath').value.trim();
+            const envMode = document.getElementById('envMode').value;
+            const initMemory = document.getElementById('initMemory').value;
+
+            // 验证必填项
+            if (!projectPath) {
+                alert('请输入或选择项目路径');
+                return;
+            }
+
+            // 生成指令
+            generatedCommand = `请严格按照 project-init-boilerplate v2.6 skill 的要求执行完整的项目初始化流程。
+
+cd "${projectPath}"
+
+## 初始化阶段
+
+请按以下顺序执行完整的初始化流程：
+
+### Phase 1: 状态检测
+- 检查已安装的 MCP 状态
+- 读取现有 mcp_config.json 配置
+- 对比状态与配置差异
+
+### Phase 2: 配置同步
+- 创建或更新 .claude/mcp_config.json 文件
+- 配置 MCP 服务器连接
+
+### Phase 2.5: Skills 安装
+- 安装 7 个核心 Skills：
+  * project-init-boilerplate (项目初始化)
+  * vibe-coding-cn (AI 结对编程方法论)
+  * skill-creator (Skill 创建工具)
+  * skill-manager (Skills 生命周期管理)
+  * skill-evolution-manager (Skills 进化追踪)
+  * glm-mcp-helper (GLM MCP 配置)
+  * github-to-skills (GitHub 仓库转 Skill)
+
+### Phase 3: 知识库初始化
+- 检测项目类型
+- 创建 memory-bank/ 目录结构
+- 生成 5 个核心文档：
+  * prd.md (产品需求文档)
+  * tech-stack.md (技术栈文档)
+  * implementation-plan.md (实施计划)
+  * progress.md (进度记录)
+  * architecture.md (架构文档)
+- 生成 3 个提示词模板
+
+### Phase 4: 开发规范生成
+- 更新或创建 CLAUDE.md (Claude Code 开发规范)
+  * 项目概述和目标
+  * 技术栈和目录结构
+  * 开发规范和 NPM scripts
+  * MCP 服务器清单
+  * Vibe Coding 工作流
+  * 已安装 Skills 清单
+
+### Phase 5: 文档生成
+- 使用 vibe-coding-cn 方法论动态生成项目文档
+- 生成 docs/ 目录和 5 个核心文档：
+  * docs/MCP_USAGE_GUIDE.md
+  * docs/MCP_BEST_PRACTICES.md
+  * docs/AUTO_DEV_WORKFLOW.md
+  * docs/SKILLS_USAGE_GUIDE.md
+  * docs/TROUBLESHOOTING.md
+
+### Phase 6: 验证检查
+- MCP 状态与配置一致性检查
+- 文档与实际状态匹配检查
+- Skills 安装验证
+- memory-bank/ 创建检查
+- CLAUDE.md 更新检查
+- docs/ 目录生成检查
+- 环境变量配置检查
+- 所有 MCP 连接检查
+
+### Phase 7: 智能技能推荐
+- 使用 skills-market-helper skill 推荐适合该项目的技能
+- 询问用户是否需要安装推荐的社区技能
+
+## 配置参数
+
+- **环境变量配置模式**: ${envMode === 'auto' ? '自动（检测源 .env 并询问是否复制）' : envMode === 'with' ? '强制复制（从源复制环境变量）' : '仅模板（只创建 .env.example）'}
+- **Memory 知识库初始化**: ${initMemory === 'true' ? '是（初始化 Memory MCP 知识库）' : '否（跳过知识库初始化）'}
+
+---
+
+请确保所有阶段都已完成，并在遇到问题时参考 project-init-boilerplate skill 的详细说明。`;
+
+            // 显示结果
+            document.getElementById('resultContent').textContent = generatedCommand;
+            document.getElementById('resultSection').classList.add('show');
+
+            // 滚动到结果
+            document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 编辑指令
+        function editCommand() {
+            const currentContent = document.getElementById('resultContent').textContent;
+            const edited = prompt('编辑指令：', currentContent);
+            if (edited !== null && edited.trim() !== '') {
+                generatedCommand = edited;
+                document.getElementById('resultContent').textContent = generatedCommand;
+            }
+        }
+
+        // 复制指令
+        async function copyCommand() {
+            try {
+                await navigator.clipboard.writeText(generatedCommand);
+                alert('✅ 指令已复制到剪贴板！\n\n现在请粘贴到 Claude Code 执行。');
+            } catch (err) {
+                // 降级方案：选择文本
+                const resultContent = document.getElementById('resultContent');
+                resultContent.select();
+                try {
+                    document.execCommand('copy');
+                    alert('✅ 指令已复制！\n\n现在请粘贴到 Claude Code 执行。');
+                } catch (e) {
+                    alert('复制失败，请手动选择指令内容复制。');
+                }
+            }
+        }
+
+        // 重置表单
+        function resetForm() {
+            document.getElementById('projectPath').value = '';
+            document.getElementById('envMode').value = 'auto';
+            document.getElementById('initMemory').value = 'true';
+            document.getElementById('resultSection').classList.remove('show');
+            document.getElementById('folderInput').value = '';
+            generatedCommand = '';
+        }
+
+        // 回车快捷键
+        document.getElementById('projectPath').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                generateCommand();
+            }
+        });
+    </script>
+</body>
+</html>
