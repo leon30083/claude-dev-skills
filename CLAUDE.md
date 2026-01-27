@@ -23,18 +23,17 @@ Claude Code Skills 是模块化的"能力包"，通过提供专门的领域知�
 - ✅ 自动化文档生成
 - ✅ 知识库管理
 
-### 4. 图形化工具 (GUI) 🆕
-- ✅ **project-init-gui** - Tauri 桌面应用
-  - 初始化向导（7 个阶段）
-  - MCP 可视化配置
-  - 环境变量智能配置
-  - 技能市场集成
+### 4. 可视化工具 🆕
+- ✅ **project-init-gui/standalone/index.html** - Standalone HTML 工具
+  - 单文件、零依赖
+  - 浏览器直接运行
+  - 可视化配置界面
+  - 一键生成指令
 
 **运行方式**：
 ```bash
-cd project-init-gui
-npm run tauri:dev   # 开发模式
-npm run tauri:build # 生产构建
+# 在浏览器中打开
+open project-init-gui/standalone/index.html
 ```
 
 ## 🛠️ 已安装的 Skills
@@ -48,12 +47,16 @@ npm run tauri:build # 生产构建
 - "帮我初始化项目"
 - "setup project"
 - "配置 MCP"
+- "使用 HTML 工具初始化" 🆕
+- "打开初始化界面" 🆕
+- "生成初始化指令" 🆕
 
 **功能**：
-- 配置 9 个 MCP 服务器
+- 配置 10 个 MCP 服务器
 - 生成 2000+ 行文档
 - 初始化 Memory MCP 知识库
 - 配置开发规范
+- 可视化工具集成（v0.3.0 新增）🆕
 
 ---
 
@@ -115,15 +118,9 @@ skill-manager/
 │   ├── 视觉理解 MCP.md
 │   └── 网页读取 MCP.md
 │
-├── project-init-gui/              # 🆕 图形化初始化工具
-│   ├── src/                       # React 前端
-│   │   ├── components/            # UI 组件
-│   │   ├── services/              # API 服务
-│   │   └── types/                 # 类型定义
-│   ├── src-tauri/                 # Rust 后端
-│   │   ├── src/commands/          # Tauri 命令
-│   │   └── Cargo.toml
-│   └── README.md                  # GUI 文档
+├── project-init-gui/              # 🆕 可视化初始化工具
+│   └── standalone/
+│       └── index.html             # 单文件 HTML 工具
 │
 ├── .env.example                   # 环境变量模板
 ├── .cursorrules                   # Cursor 开发规范
@@ -174,18 +171,16 @@ say "帮我初始化项目"
 # - 初始化知识库
 ```
 
-### 场景 2：初始化新项目（GUI）🆕
+### 场景 2：使用可视化工具初始化🆕
 
 ```bash
-# 启动图形界面
-cd project-init-gui
-npm run tauri:dev
+# 在浏览器中打开可视化工具
+open project-init-gui/standalone/index.html
 
-# 在 GUI 中：
-# 1. 选择"初始化向导"
-# 2. 配置 MCP 和环境变量
-# 3. 实时查看初始化进度
-# 4. 查看完成摘要
+# 在工具中：
+# 1. 配置项目路径、环境变量、Memory 初始化选项
+# 2. 点击"生成指令"
+# 3. 复制到 Claude Code 执行
 ```
 
 ### 场景 3：创建新 Skill
@@ -290,8 +285,14 @@ say "读取整个知识图谱"
 
 ### 更新日志
 
+- **2026-01-27**: v0.3.0 - Standalone HTML 版本
+  - 🔄 移除 Tauri 桌面 GUI
+  - ✅ 替换为 standalone HTML 工具（单文件、零依赖）
+  - 📝 更新 claude-code-gui-generator skill
+  - 📝 更新 project-init-boilerplate skill（新增触发短语）
+
 - **2026-01-25**: v0.2.0 - GUI 版本
-  - 🆕 添加 project-init-gui 图形界面
+  - 🆕 添加 project-init-gui 图形界面（Tauri）
   - 🎨 实现 4 个主要功能模块
   - 📦 集成技能市场（skills.sh API）
   - 📊 实时进度跟踪和日志显示

@@ -2,8 +2,7 @@
 
 > 🚀 AI 辅助开发 Skills 套装 - 一键初始化生产级项目
 
-<<<<<<< HEAD
-[![Version](https://img.shields.io/badge/version-0.2.0--GUI-blue.svg)](https://github.com/leon30083/project-init)
+[![Version](https://img.shields.io/badge/version-0.3.0-blue.svg)](https://github.com/leon30083/project-init)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
 
 ## 简介
@@ -16,6 +15,7 @@
 - 🔐 **环境变量管理** - 智能检测并复制配置
 - 🧠 **Vibe Coding 方法论** - 规划驱动的 AI 结对编程
 - 🌐 **技能市场集成** - 接入 12,000+ 社区技能库（v2.5 新增）
+- 🌐 **可视化工具** - Standalone HTML 配置工具（v0.3.0 新增）
 
 ## 包含的 Skills（8 个）
 
@@ -28,36 +28,40 @@
 | **skill-evolution-manager** | 经验迭代管理 | 从使用中学习，让 Skills 自我进化 |
 | **glm-mcp-helper** | GLM MCP 配置助手 | 网络搜索、网页提取、视觉理解 |
 | **github-to-skills** | GitHub 仓库转换工厂 | 将 GitHub 项目自动化转换为 Skill |
-| **claude-code-gui-generator** | GUI 生成器 | 为 Claude Code CLI 创建图形界面 |
+| **claude-code-gui-generator** | Standalone HTML 工具生成器 | 创建单文件、零依赖的浏览器工具 |
 
 ## 快速开始
 
-### 方式一：GUI 界面（推荐）🆕
-
-```bash
-# 启动图形界面
-cd project-init-gui
-npm run tauri:dev
-
-# 在 GUI 中：
-# 1. 选择"初始化向导"
-# 2. 配置 MCP 和环境变量
-# 3. 实时查看初始化进度
-# 4. 复制生成的指令到 Claude Code 执行
-```
-
-### 方式二：Git Clone
+### 方式一：Git Clone
 
 ```bash
 # 在您的项目根目录执行
 git clone https://github.com/leon30083/project-init.git .claude/skills
 ```
 
-### 方式三：安装脚本
+### 方式二：安装脚本
 
 ```bash
 curl -sSL https://raw.githubusercontent.com/leon30083/project-init/main/install.sh | bash
 ```
+
+### 方式三：可视化工具（推荐新手）🆕
+
+```bash
+# 在浏览器中打开
+open project-init-gui/standalone/index.html
+
+# 在工具中：
+# 1. 配置项目路径、环境变量、Memory 初始化选项
+# 2. 点击"生成指令"
+# 3. 复制到 Claude Code 执行
+```
+
+**优势**：
+- 单文件、零依赖
+- 浏览器直接运行
+- 实时预览生成的指令
+- 适合不熟悉命令行的用户
 
 ## 使用示例
 
@@ -72,6 +76,9 @@ say "帮我初始化项目（包含 .env）"
 
 # 模式 3: 不含环境变量（团队协作推荐）
 say "帮我初始化项目（不含 .env）"
+
+# 模式 4: 使用可视化工具（推荐新手）🆕
+say "使用 HTML 工具初始化"
 ```
 
 ### AI 将自动完成
@@ -170,18 +177,19 @@ your-project/
 
 ## Skills 详细说明
 
-### project-init-boilerplate（v2.5）
+### project-init-boilerplate（v2.6）
 
 **一键初始化生产级 AI 辅助开发环境**
 
 **核心功能**：
 - ✅ 10 个 MCP 服务器配置
-- ✅ 7 个核心 Skills 安装
+- ✅ 8 个核心 Skills 安装
 - ✅ 动态文档生成（5 个文档）
 - ✅ 知识库初始化
 - ✅ 环境变量智能处理
 - ✅ **技能市场集成**（v2.5 新增）
 - ✅ **5 个新增脚本**（v2.5 新增）
+- ✅ **可视化工具集成**（v0.3.0 新增）
 
 **新增脚本（v2.5）**：
 - `skills-market.sh` - 技能市场集成
@@ -194,11 +202,14 @@ your-project/
 - `帮我初始化项目` - 智能模式
 - `帮我初始化项目（包含 .env）` - 强制复制环境变量
 - `帮我初始化项目（不含 .env）` - 只创建模板
+- `使用 HTML 工具初始化` ← 新增 v0.3.0
+- `打开初始化界面` ← 新增 v0.3.0
+- `生成初始化指令` ← 新增 v0.3.0
 - `检查技能市场` ← 新增 v2.5
 - `安装热门技能` ← 新增 v2.5
 - `推荐 React 技能` ← 新增 v2.5
 
-**版本**: v2.5
+**版本**: v2.6
 
 ---
 
@@ -308,21 +319,23 @@ your-project/
 
 ### claude-code-gui-generator
 
-**GUI 生成器 - 配置收集 + 指令生成 + 手动粘贴模式**
+**Standalone HTML 工具生成器 - 配置收集 + 指令生成 + 手动粘贴模式**
 
 **核心理念**：
-> 为 Claude Code CLI 工具创建图形界面，降低复杂工作流的使用门槛
+> 为 Claude Code CLI 工具创建单文件、零依赖的浏览器工具，降低复杂工作流的使用门槛
 
 **核心功能**：
+- ✅ 单文件 HTML（所有 CSS/JS 内嵌）
+- ✅ 零依赖（无需 npm install 或构建）
+- ✅ 浏览器直接运行
 - ✅ 配置收集界面
 - ✅ 结构化指令生成
 - ✅ 实时预览和编辑
-- ✅ Master Directory Strategy（母版目录策略）
 
 **触发短语**：
-- `创建 GUI 工具`
-- `构建 Tauri 应用`
-- `设计配置界面`
+- `创建 HTML 工具`
+- `生成命令界面`
+- `standalone tool`
 
 **适用场景**：
 - 项目初始化工具
@@ -331,13 +344,13 @@ your-project/
 - 测试运行器
 - 部署工具
 
-**参考实现**：`project-init-gui/`
+**参考实现**：`project-init-gui/standalone/index.html`
 
 ---
 
 ## 完整工作流
 
-七个 Skills + 一个方法论协同工作：
+八个 Skills + 一个方法论协同工作：
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
@@ -345,9 +358,9 @@ your-project/
 └─────────────────────────────────────────────────────────────────────┘
 
 1️⃣ 初始化阶段
-   project-init-boilerplate → 完整环境（MCP + Skills + 文档 + 知识库）
+   [可视化选项] project-init-gui/standalone → 可视化配置 + 指令生成
          ↓
-   [GUI 选项] project-init-gui → 可视化配置 + 指令生成
+   project-init-boilerplate → 完整环境（MCP + Skills + 文档 + 知识库）
          ↓
 2️⃣ 规划阶段
    vibe-coding-cn → 规划驱动开发、文档即上下文
@@ -362,8 +375,9 @@ your-project/
    skill-manager → 检查更新、批量升级
          ↓
 6️⃣ 工具扩展
-   claude-code-gui-generator → 创建自定义 GUI 工具
+   claude-code-gui-generator → 创建自定义 HTML 工具
          ↓
+
    循环改进 🔄
 ```
 
@@ -398,7 +412,7 @@ your-project/
 | **MCP_USAGE_GUIDE.md** | 10 个 MCP 使用指南 | 基于实际配置 |
 | **MCP_BEST_PRACTICES.md** | MCP 最佳实践 | 基于推荐实践 |
 | **AUTO_DEV_WORKFLOW.md** | AI 辅助开发工作流 | Vibe Coding 方法论 |
-| **SKILLS_USAGE_GUIDE.md** | 7 个 Skills 使用说明 | 基于已安装 Skills |
+| **SKILLS_USAGE_GUIDE.md** | 8 个 Skills 使用说明 | 基于已安装 Skills |
 | **TROUBLESHOOTING.md** | 故障排除指南 | 常见问题 |
 
 **核心原则**：
@@ -481,6 +495,31 @@ say "推荐 React 技能"
 需求澄清 → 上下文文档 → 规划执行 → 增量迭代
 ```
 
+## 可视化工具（v0.3.0 新增）🌐
+
+### Standalone HTML 工具
+
+项目包含 standalone HTML 配置工具：
+
+**特点**：
+- 单文件（HTML + CSS + JS 内嵌）
+- 零依赖（无需 npm install）
+- 浏览器直接运行
+- 实时预览生成的指令
+
+**使用**：
+```bash
+# 在浏览器中打开
+open project-init-gui/standalone/index.html
+```
+
+**功能**：
+1. 配置项目路径
+2. 选择环境变量模式
+3. Memory 初始化选项
+4. 一键生成指令
+5. 复制到 Claude Code 执行
+
 ## 开发与发布
 
 ### 开发版本
@@ -510,13 +549,49 @@ MIT License - 详见 [LICENSE](./LICENSE)
 基于 [Penguin-Magic](https://github.com/leon30083/Penguin-Magic) 项目的实战经验提炼而成。
 
 ---
-**版本**: 0.2.0-GUI
-**最后更新**: 2026-01-25
+**版本**: 0.3.0
+**最后更新**: 2026-01-27
 **仓库**: https://github.com/leon30083/project-init
 
 ## 更新日志
 
+### v0.3.0 (2026-01-27) - Standalone HTML 版本 🌐
+
+#### 重大变更
+- 🔄 **BREAKING**: 移除 Tauri 桌面 GUI
+- ✅ **替换为**: Standalone HTML 工具（单文件、零依赖）
+- 📝 更新 `claude-code-gui-generator` skill 文档
+  - 从"Tauri 桌面应用生成器"改为"Standalone HTML 工具生成器"
+  - 强调"单文件、零依赖、浏览器直接运行"
+
+#### 新增功能
+- ✅ **可视化工具**: `project-init-gui/standalone/index.html`
+  - 单文件 HTML（所有 CSS/JS 内嵌）
+  - 零依赖（无需构建工具）
+  - 浏览器直接运行
+  - 实时预览生成的指令
+
+#### 移除内容
+- ❌ Tauri 2.0 桌面应用（45 个文件）
+  - React 组件（17 个）
+  - Rust 命令（8 个）
+  - Node.js 构建依赖
+  - 所有 GUI 相关配置文件
+
+#### 文档更新
+- 📝 更新 `project-init-boilerplate` skill
+  - 新增触发短语："使用 HTML 工具初始化"
+  - 新增 Pattern 1a: 使用 HTML 工具初始化
+- 📝 更新 README.md
+  - 删除 GUI 启动说明
+  - 添加 standalone HTML 工具说明
+- 📝 更新 CLAUDE.md
+  - 替换 GUI 引用为 standalone 工具说明
+
+---
+
 ### v0.2.0 (2026-01-25) - GUI 版本 🎉
+
 重大更新：添加 project-init-gui 图形界面和重新设计的 CLI 指令生成模式。
 
 #### 新增功能
@@ -543,11 +618,6 @@ MIT License - 详见 [LICENSE](./LICENSE)
 - 📋 **手动粘贴执行模式** - 生成指令 → 复制到 Claude Code → 执行
 - 🔍 **结果解析回显** - 执行结果粘贴回 GUI 解析和显示
 - 💡 **Frontend-first 架构** - 简化后端，前端生成指令字符串
-
-#### 文档更新
-- ✅ 更新 claude-code-gui-generator skill 文档
-- ✅ 添加 3 种关键模式（单步、多步、结果驱动）
-- ✅ 移除错误内容（Master Directory Strategy、复杂后端）
 
 ---
 

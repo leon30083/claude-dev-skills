@@ -398,31 +398,31 @@ say "给我 Vibe Coding 的提示词模板"
 
 ### 8. claude-code-gui-generator
 
-**GUI 生成器 - 配置收集 + 指令生成 + 手动粘贴模式**
+**Standalone HTML 工具生成器 - 配置收集 + 指令生成 + 手动粘贴模式**
 
 #### 功能
 
-- ✅ 为 Claude Code CLI 创建图形界面
+- ✅ 为 Claude Code CLI 创建单文件 HTML 工具
 - ✅ 配置收集界面设计
 - ✅ 结构化指令生成
-- ✅ Master Directory Strategy（母版目录策略）
+- ✅ 零依赖、浏览器直接运行
 - ✅ 实时预览和编辑
 
 #### 触发短语
 
 ```
-"创建 GUI 工具"
-"构建 Tauri 应用"
-"设计配置界面"
-"创建项目初始化 GUI"
+"创建 HTML 工具"
+"生成命令界面"
+"standalone tool"
+"创建初始化界面"
 ```
 
 #### 使用场景
 
-**创建新的 GUI 工具**
+**创建新的可视化工具**
 
 ```bash
-say "创建一个 GUI 工具来配置项目初始化"
+say "创建一个 HTML 工具来配置项目初始化"
 ```
 
 **AI 会引导**：
@@ -437,7 +437,7 @@ say "创建一个 GUI 工具来配置项目初始化"
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                     GUI Frontend                          │
+│              Standalone HTML (index.html)                   │
 │  ┌─────────────┐  ┌───────────┐  ┌────────────────┐           │
 │  │  用户操作   │→│ 配置收集  │→│  指令生成    │           │
 │  └─────────────┘  └───────────┘  └───────┬────────┘           │
@@ -473,39 +473,38 @@ say "创建一个 GUI 工具来配置项目初始化"
 - 需要毫秒级响应（手动粘贴太慢）
 - 需要批量自动化（应该使用脚本）
 
-#### Master Directory Strategy
+#### 单文件 HTML 架构
 
-**问题**：Claude Code 需要访问 Skills、MCP 配置、知识库等资源
+**优势**：
+- 无需 npm install 或构建工具
+- 所有 CSS/JavaScript 内嵌在 HTML 中
+- 浏览器直接运行，双击即可使用
+- 易于分发和修改
 
-**解决方案**：Claude Code 在母版目录（包含 Skills）运行，通过提示词操作目标项目
-
-```rust
-// 获取母版目录（skill-manager）
-let master_dir = std::env::current_dir()?
-    .ancestors().nth(2)?  // src-tauri → project-init-gui → skill-manager
-    .to_path_buf();
-```
-
-**提示词设计**：
-```rust
-let prompt = format!(
-    "请帮我处理目标项目：cd \"{}\"\n\
-    \n\
-    【任务详情】\n\
-    {}\
-    \n\
-    请严格按照 {} skill 的要求执行。",
-    target_path,        // 目标项目路径
-    task_details,        // 具体任务描述
-    skill_name          // 使用的 skill
-);
+**示例结构**：
+```html
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    /* 所有 CSS */
+  </style>
+</head>
+<body>
+  <!-- UI 元素 -->
+  <script>
+    // 所有 JavaScript
+    // 状态管理、指令生成、事件处理
+  </script>
+</body>
+</html>
 ```
 
 #### 参考
 
 - SKILL.md: `.claude/skills/claude-code-gui-generator/SKILL.md`
-- 参考实现: `project-init-gui/`
-- 技术栈: Tauri 2.0 + React + TypeScript
+- 参考实现: `project-init-gui/standalone/index.html`
+- 特点: 单文件、零依赖、浏览器直接运行
 
 ---
 
@@ -537,13 +536,13 @@ let prompt = format!(
 | "AI结对编程" | AI 结对编程 | vibe-coding-cn |
 | "规划驱动开发" | 规划驱动 | vibe-coding-cn |
 
-### GUI 工具
+### 可视化工具
 
 | 短语 | 功能 | Skill |
 |------|------|-------|
-| "创建 GUI 工具" | GUI 生成器 | claude-code-gui-generator |
-| "构建 Tauri 应用" | Tauri 应用 | claude-code-gui-generator |
-| "设计配置界面" | 配置界面 | claude-code-gui-generator |
+| "创建 HTML 工具" | Standalone HTML 工具 | claude-code-gui-generator |
+| "生成命令界面" | 命令生成界面 | claude-code-gui-generator |
+| "standalone tool" | 单文件工具 | claude-code-gui-generator |
 
 ### MCP 配置
 

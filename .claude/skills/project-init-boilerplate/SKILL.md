@@ -126,6 +126,9 @@ sudo pacman -S jq zip
 - "检查技能市场" ← 新增 v2.5
 - "安装热门技能" ← 新增 v2.5
 - "推荐 React 技能" ← 新增 v2.5
+- "使用 HTML 工具初始化" ← 新增 v0.3.0
+- "打开初始化界面" ← 新增 v0.3.0
+- "生成初始化指令" ← 新增 v0.3.0
 
 ## 核心工作流程
 
@@ -496,6 +499,43 @@ say "帮我初始化项目"
 - [ ] 验证完整性
 - [ ] 创建 Git 提交
 ```
+
+### Pattern 1a: 使用 HTML 工具（推荐新手）
+
+**适用场景**：
+- 新手用户，不熟悉命令行参数
+- 需要可视化配置界面
+- 希望实时预览生成的指令
+
+**使用步骤**：
+
+1. **打开 HTML 工具**
+   ```bash
+   # 在浏览器中打开
+   open project-init-gui/standalone/index.html
+   ```
+
+2. **配置选项**
+   - 项目路径
+   - 环境变量配置
+   - Memory 初始化选项
+
+3. **生成指令**
+   - 点击"生成指令"按钮
+   - 实时预览生成的 Claude Code 指令
+
+4. **复制执行**
+   - 点击"复制到剪贴板"
+   - 粘贴到 Claude Code 执行
+
+**优势**：
+- ✅ 可视化界面，无需记忆参数
+- ✅ 实时预览，所见即所得
+- ✅ 一键复制，简化操作流程
+- ✅ 单文件，零依赖，浏览器直接运行
+
+**参考文档**：
+- `project-init-gui/standalone/index.html` - Standalone HTML 工具
 
 ### Pattern 2: 状态检查与同步
 
@@ -914,6 +954,7 @@ Context: 用户刚安装了新 MCP
 - `scripts/package-skill.sh` - 技能打包工具 ← 新增 v2.5
 - `scripts/validate-skill.sh` - 技能格式验证 ← 新增 v2.5
 - `scripts/secure-install.sh` - 安全安装逻辑 ← 新增 v2.5
+- `project-init-gui/standalone/index.html` - 可视化配置工具（单文件、零依赖）← 新增 v0.3.0
 
 ---
 

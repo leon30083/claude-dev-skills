@@ -1,15 +1,26 @@
 ---
 name: claude-code-gui-generator
-description: Guide for creating graphical interfaces for Claude Code CLI tools using the "config collection + command generation + manual paste execution" pattern. Use this skill when building GUIs that lower the barrier to entry for Claude Code commands, standardize workflows, or provide user-friendly configuration interfaces for complex CLI operations.
+description: Guide for creating standalone HTML tools for Claude Code CLI using the "config collection + command generation + manual paste execution" pattern. Use this skill when building browser-based tools that lower the barrier to entry for Claude Code commands, standardize workflows, or provide user-friendly configuration interfaces for complex CLI operations. Single-file, zero-dependency, runs directly in browser.
 ---
 
-# Claude Code GUI Generator
+# Claude Code Standalone HTML Tool Generator
 
 ## Overview
 
-This skill documents a standard pattern for creating graphical interfaces for Claude Code CLI tools: **config collection + command generation + manual paste execution**. This pattern lowers the barrier to entry for complex CLI workflows while maintaining reliability and user control.
+This skill documents a standard pattern for creating standalone HTML tools for Claude Code CLI: **config collection + command generation + manual paste execution**. This pattern lowers the barrier to entry for complex CLI workflows while maintaining reliability and user control, with zero build dependencies.
 
-## When to Use This Pattern
+## Why Standalone HTML?
+
+### Advantages
+
+- **Single file** - All HTML, CSS, and JavaScript in one file
+- **Zero dependencies** - No npm install, no build process, no framework lock-in
+- **Browser-based** - Runs in any modern browser, no installation required
+- **Easy distribution** - Share via GitHub, email, or USB
+- **Simple to modify** - Edit in any text editor, changes take effect immediately
+- **Universal** - Works on Windows, macOS, Linux
+
+### When to Use This Pattern
 
 Use this pattern when:
 - Building tools that configure complex Claude Code CLI operations
@@ -17,6 +28,7 @@ Use this pattern when:
 - Standardizing repetitive tasks that involve multiple parameters
 - Developing tools for users unfamiliar with command-line interfaces
 - Building configuration interfaces for MCP, Skills, or other Claude Code features
+- **Rapid prototyping** - Get a working tool in minutes, not hours
 
 **Examples of ideal use cases:**
 - Project initialization tools (MCP config, environment variables, Skills installation)
@@ -29,7 +41,7 @@ Use this pattern when:
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                     GUI Frontend                          │
+│              Standalone HTML (index.html)                   │
 │                                                              │
 │  ┌─────────────┐  ┌───────────┐  ┌────────────────┐           │
 │  │  用户操作   │→│ 配置收集  │→│  指令生成    │           │
@@ -54,7 +66,7 @@ Use this pattern when:
 │                                                              │
 │  [Claude Code executes task...]                              │
 │                                                              │
-│  > [User copies result back to GUI]                          │
+│  > [User copies result back to HTML]                         │
 │                                                              │
 └─────────────────────────────────────────────────────────────┘
 ```
@@ -68,29 +80,30 @@ Use this pattern when:
 **Flow**: Configure → Generate Command → Copy → Paste → Execute
 
 **Example**:
-```typescript
+```javascript
 // Generate command
 const command = `cd "${projectPath}" && 分析项目类型`;
 
-// User copies and pastes to Claude Code
+// Display in textarea for user to copy
+document.getElementById('output').value = command;
 ```
 
 ### Pattern 2: Multi-Step with Result Parsing
 
 **Use case**: When you need Claude Code's analysis result to proceed.
 
-**Flow**: Generate Command → Copy → Paste → Execute → **Copy Result** → Paste to GUI → Parse → Next Step
+**Flow**: Generate Command → Copy → Paste → Execute → **Copy Result** → Paste to HTML → Parse → Next Step
 
 **Example implementation**:
-```typescript
+```javascript
 // Step 1: Generate command
 const command = `cd "${path}" && 分析项目类型，返回 JSON: {"type": "...", "framework": "..."}`;
 
 // Step 2: User pastes result back
-const [userInput, setUserInput] = useState("");
+const userInput = document.getElementById('userInput').value;
 
 // Step 3: Parse result
-function parseOutput(output: string): ProjectAnalysis | null {
+function parseOutput(output) {
   // Try JSON first
   const jsonMatch = output.match(/\{[\s\S]*\}/);
   if (jsonMatch) {
@@ -98,16 +111,15 @@ function parseOutput(output: string): ProjectAnalysis | null {
   }
   // Fallback: extract from text
   // ... parsing logic
+  return null;
 }
 
 // Step 4: Use parsed result for next step
-const handleParse = () => {
-  const parsed = parseOutput(userInput);
-  if (parsed) {
-    setProjectAnalysis(parsed);
-    setStep("configure");
-  }
-};
+const parsed = parseOutput(userInput);
+if (parsed) {
+  projectAnalysis = parsed;
+  goToStep('configure');
+}
 ```
 
 ### Pattern 3: Result-Driven Workflow
@@ -118,7 +130,7 @@ const handleParse = () => {
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │  Step 1: Generate Analyze Command                           │
-│  └─ User executes → pastes result → GUI parses              │
+│  └─ User executes → pastes result → HTML parses             │
 └─────────────────────────────────────────────────────────────┘
                             ↓
 ┌─────────────────────────────────────────────────────────────┐
@@ -141,26 +153,27 @@ const handleParse = () => {
 - ✅ **Reliability**: Commands go to the correct terminal
 - ✅ **Flexibility**: Users can modify commands before pasting
 - ✅ **Debugging**: Commands are visible and traceable
-- ✅ **Compatibility**: Avoid terminal emulation issues
+- ✅ **Compatibility**: Works in any browser without special permissions
 
-### Frontend-First Design
+### Single-File Architecture
 
-**Key insight**: You don't need backend logic for command generation. The GUI can generate command strings directly.
+**Key insight**: You don't need build tools or frameworks. Modern JavaScript is powerful enough.
 
 **Benefits**:
-- Simpler architecture (no backend IPC needed)
-- Faster iteration (just update frontend code)
-- Easier debugging (can test command generation in browser console)
-- Universal (works with any framework or even vanilla HTML/JS)
+- Instant development - just edit and reload
+- No dependencies to break or update
+- Easy to understand - all code in one place
+- Universal deployment - host anywhere or use locally
+- Future-proof - no framework churn
 
 **Implementation**:
-```typescript
-// Pure function - no backend needed
-export function generateAnalyzeCommand(targetPath: string): string {
+```javascript
+// Pure function - no build step needed
+function generateAnalyzeCommand(targetPath) {
   return `cd "${targetPath}" && 分析项目类型、框架和主要依赖，返回 JSON 格式`;
 }
 
-export function generateInitPrompt(config: InitConfig, analysis: ProjectAnalysis): string {
+function generateInitPrompt(config, analysis) {
   let prompt = `请帮我初始化目标项目：\n\n`;
   prompt += `cd "${config.targetPath}"\n\n`;
   prompt += `【项目信息】\n`;
@@ -173,10 +186,10 @@ export function generateInitPrompt(config: InitConfig, analysis: ProjectAnalysis
 
 ### Result Parsing Strategies
 
-When users paste Claude Code output back to GUI, use flexible parsing:
+When users paste Claude Code output back to HTML, use flexible parsing:
 
-```typescript
-function parseOutput(output: string): ParsedResult | null {
+```javascript
+function parseOutput(output) {
   // Strategy 1: Try JSON first
   try {
     const jsonMatch = output.match(/\{[\s\S]*\}/);
@@ -186,7 +199,7 @@ function parseOutput(output: string): ParsedResult | null {
   } catch (e) {}
 
   // Strategy 2: Extract key-value pairs from text
-  const result: Record<string, string> = {};
+  const result = {};
   for (const line of output.split("\n")) {
     if (line.includes("：") || line.includes(":")) {
       const [key, value] = line.split(/:|：/);
@@ -201,39 +214,91 @@ function parseOutput(output: string): ParsedResult | null {
 
 ## Implementation Guide
 
-### Step 1: Define Configuration Types
+### Step 1: HTML Structure
 
-**TypeScript Types** (all you need for frontend-first design):
-```typescript
-export interface UserConfig {
-  targetPath: string;
-  mcpMode: "full" | "minimal" | "custom";
-  envMode: "auto" | "with" | "without";
-  installSkills: boolean;
-  initMemory: boolean;
-  selectedSkills?: string[];
-}
+**Basic template**:
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Claude Code Tool</title>
+  <style>
+    /* All CSS here */
+    body { font-family: system-ui; max-width: 900px; margin: 0 auto; padding: 20px; }
+    .step { display: none; }
+    .step.active { display: block; }
+    /* ... more styles */
+  </style>
+</head>
+<body>
+  <h1>Claude Code 初始化工具</h1>
 
-export interface ProjectAnalysis {
-  path: string;
-  projectType: string;
-  language: string;
-  framework?: string;
-  dependencies: string[];
+  <!-- Step 1: Welcome -->
+  <div id="step-welcome" class="step active">
+    <h2>欢迎使用</h2>
+    <p>这个工具将帮助您初始化项目...</p>
+    <button onclick="goToStep('project')">开始</button>
+  </div>
+
+  <!-- Step 2: Project Path -->
+  <div id="step-project" class="step">
+    <h2>项目路径</h2>
+    <input type="text" id="projectPath" placeholder="/path/to/project" />
+    <button onclick="goToStep('analyze')">下一步</button>
+  </div>
+
+  <!-- More steps... -->
+
+  <script>
+    // All JavaScript here
+    let currentStep = 'welcome';
+    let config = { targetPath: '', /* ... */ };
+
+    function goToStep(stepId) {
+      document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
+      document.getElementById('step-' + stepId).classList.add('active');
+      currentStep = stepId;
+    }
+
+    // More functions...
+  </script>
+</body>
+</html>
+```
+
+### Step 2: State Management
+
+**Simple object-based state**:
+```javascript
+// Global state object
+const state = {
+  targetPath: '',
+  mcpMode: 'full',
+  envMode: 'auto',
+  installSkills: true,
+  initMemory: true,
+  selectedSkills: [],
+  projectAnalysis: null
+};
+
+// Update helper
+function updateConfig(key, value) {
+  state[key] = value;
+  updatePreview();
 }
 ```
 
-### Step 2: Implement Command Generators
+### Step 3: Command Generators
 
-**Pure functions in `services/`**:
-```typescript
-// services/commandGenerator.ts
-
-export function generateAnalyzeCommand(targetPath: string): string {
+**Pure functions for command generation**:
+```javascript
+function generateAnalyzeCommand(targetPath) {
   return `cd "${targetPath}" && 分析项目类型、框架和主要依赖，返回 JSON 格式`;
 }
 
-export function generateInitPrompt(config: UserConfig, analysis: ProjectAnalysis): string {
+function generateInitPrompt(config, analysis) {
   const selectedSkills = config.selectedSkills || [];
 
   let prompt = "";
@@ -272,124 +337,92 @@ export function generateInitPrompt(config: UserConfig, analysis: ProjectAnalysis
 }
 ```
 
-### Step 3: Implement Wizard Components
+### Step 4: UI Components
 
-**Component structure**:
-```
-InitWizard/
-├── InitWizard.tsx (orchestrator)
-├── WelcomeStep.tsx
-├── ProjectStep.tsx
-├── AnalyzeStep.tsx (multi-step: command → paste → result)
-├── ConfigureStep.tsx
-└── GenerateStep.tsx
-```
+**Step wizard pattern**:
+```javascript
+function showStep(stepId) {
+  // Hide all steps
+  document.querySelectorAll('.step').forEach(el => {
+    el.classList.remove('active');
+  });
 
-**AnalyzeStep component (multi-step pattern)**:
-```typescript
-export function AnalyzeStep({ targetPath, onNext, onBack }: Props) {
-  const [step, setStep] = useState<"command" | "waiting" | "result">("command");
-  const [userInput, setUserInput] = useState("");
-  const [analysis, setAnalysis] = useState<ProjectAnalysis | null>(null);
-
-  const command = generateAnalyzeCommand(targetPath);
-
-  // Step 1: Show command
-  if (step === "command") {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle>分析项目</CardTitle>
-          <CardDescription>复制指令到 Claude Code 执行，然后粘贴结果</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <pre>{command}</pre>
-          <Button onClick={() => setStep("waiting")}>
-            我已执行，现在粘贴结果
-          </Button>
-        </CardContent>
-      </Card>
-    );
+  // Show target step
+  const targetStep = document.getElementById('step-' + stepId);
+  if (targetStep) {
+    targetStep.classList.add('active');
   }
 
-  // Step 2: Paste result
-  if (step === "waiting") {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle>粘贴分析结果</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <textarea
-            value={userInput}
-            onChange={(e) => setUserInput(e.target.value)}
-            rows={10}
-            placeholder="粘贴 Claude Code 的输出..."
-          />
-          <Button
-            onClick={() => {
-              const parsed = parseOutput(userInput);
-              if (parsed) {
-                setAnalysis(parsed);
-                setStep("result");
-              }
-            }}
-            disabled={!userInput.trim()}
-          >
-            解析结果
-          </Button>
-        </CardContent>
-      </Card>
-    );
+  // Update progress indicator
+  updateProgress(stepId);
+}
+
+// Example: Analyze step with multi-step pattern
+function showAnalyzeStep() {
+  const stepAnalyze = document.getElementById('step-analyze');
+
+  if (analyzeState === 'command') {
+    stepAnalyze.innerHTML = `
+      <h2>分析项目</h2>
+      <p>复制以下指令到 Claude Code 执行，然后粘贴结果：</p>
+      <textarea id="analyzeCommand" readonly>${generateAnalyzeCommand(state.targetPath)}</textarea>
+      <button onclick="copyToClipboard('analyzeCommand')">复制指令</button>
+      <button onclick="analyzeState = 'waiting'; showAnalyzeStep()">我已执行，粘贴结果</button>
+    `;
+  } else if (analyzeState === 'waiting') {
+    stepAnalyze.innerHTML = `
+      <h2>粘贴分析结果</h2>
+      <p>将 Claude Code 的输出粘贴到下方：</p>
+      <textarea id="analyzeResult" rows="10" placeholder="粘贴输出..."></textarea>
+      <button onclick="parseAnalysisResult()">解析结果</button>
+    `;
+  } else if (analyzeState === 'result') {
+    stepAnalyze.innerHTML = `
+      <h2>分析结果</h2>
+      <pre>${JSON.stringify(state.projectAnalysis, null, 2)}</pre>
+      <button onclick="goToStep('configure')">下一步：配置</button>
+    `;
   }
-
-  // Step 3: Show result + proceed
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>分析结果</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <p>项目类型: {analysis?.projectType}</p>
-        <Button onClick={() => onNext(analysis!, [])}>
-          下一步
-        </Button>
-      </CardContent>
-    </Card>
-  );
 }
 ```
 
-### Step 4: Minimal Backend (Optional)
+### Step 5: Clipboard and Storage
 
-**For Tauri apps, you may only need**:
-```rust
-#[tauri::command]
-pub fn copy_to_clipboard(text: String) -> Result<(), String> {
-    // Use Tauri clipboard API
-    Ok(())
+**Browser APIs (no backend needed)**:
+```javascript
+// Copy to clipboard
+function copyToClipboard(elementId) {
+  const textarea = document.getElementById(elementId);
+  textarea.select();
+
+  navigator.clipboard.writeText(textarea.value).then(() => {
+    showToast('已复制到剪贴板');
+  }).catch(err => {
+    console.error('复制失败:', err);
+    showToast('复制失败，请手动复制');
+  });
 }
 
-#[tauri::command]
-pub fn save_config(config: UserConfig) -> Result<(), String> {
-    // Save to local file
-    Ok(())
+// Save config to localStorage
+function saveConfig() {
+  localStorage.setItem('claudeToolConfig', JSON.stringify(state));
+  showToast('配置已保存');
 }
 
-#[tauri::command]
-pub fn load_config() -> Result<UserConfig, String> {
-    // Load from local file
-    Ok(default_config)
+// Load config from localStorage
+function loadConfig() {
+  const saved = localStorage.getItem('claudeToolConfig');
+  if (saved) {
+    Object.assign(state, JSON.parse(saved));
+    updateUI();
+  }
 }
-```
 
-**Register commands**:
-```rust
-invoke_handler(tauri::generate_handler![
-    copy_to_clipboard,
-    save_config,
-    load_config,
-])
+// Clear config
+function clearConfig() {
+  localStorage.removeItem('claudeToolConfig');
+  showToast('配置已清除');
+}
 ```
 
 ## Command Design Best Practices
@@ -428,7 +461,7 @@ cd "/path/to/project"
 2. web-design-guidelines
 
 【第三步：MCP 配置】
-配置模式：minimal (3 个核心服务器)
+使用标准 MCP 配置
 
 请严格按照 project-init-boilerplate skill 的要求执行。
 ```
@@ -442,12 +475,12 @@ Help me set up this project. Install the MCP stuff and configure the environment
 
 ### Pattern: Result Parsing
 
-**When**: User needs to paste Claude Code output back to GUI
+**When**: User needs to paste Claude Code output back to HTML
 
 **Implementation**:
-```typescript
+```javascript
 // Flexible parsing - try JSON, then key-value, then defaults
-function parseOutput(output: string): ParsedResult | null {
+function parseOutput(output) {
   // 1. Try JSON
   const jsonMatch = output.match(/\{[\s\S]*\}/);
   if (jsonMatch) {
@@ -457,7 +490,7 @@ function parseOutput(output: string): ParsedResult | null {
   }
 
   // 2. Extract key-value pairs
-  const result: Record<string, string> = {};
+  const result = {};
   for (const line of output.split("\n")) {
     const match = line.match(/(\w+)[:：]\s*(.+)/);
     if (match) {
@@ -474,19 +507,14 @@ function parseOutput(output: string): ParsedResult | null {
 **When**: Complex workflows that feel overwhelming all at once
 
 **Implementation**:
-```typescript
+```javascript
 // Show only what's needed for current step
-if (step === "analyze") {
-  return <AnalyzeStep onNext={(result) => {
-    setAnalysis(result);
-    setStep("configure");
-  }} />;
-}
-
-if (step === "configure") {
-  return <ConfigureStep analysis={analysis} onNext={() => {
-    setStep("generate");
-  }} />;
+function goToStep(stepId) {
+  document.querySelectorAll('.step').forEach(el => {
+    el.classList.remove('active');
+  });
+  document.getElementById('step-' + stepId).classList.add('active');
+  updateProgress(stepId);
 }
 ```
 
@@ -495,27 +523,31 @@ if (step === "configure") {
 **When**: Users need to see how config affects output
 
 **Implementation**:
-```typescript
-const [config, setConfig] = useState(defaultConfig);
-const prompt = generatePrompt(config, analysis);
+```javascript
+function updatePreview() {
+  const prompt = generatePrompt(state, state.projectAnalysis);
+  document.getElementById('preview').textContent = prompt;
+}
 
-return (
-  <>
-    <ConfigForm value={config} onChange={setConfig} />
-    <pre>{prompt}</pre>
-  </>
-);
+// Call whenever config changes
+document.querySelectorAll('input, select').forEach(el => {
+  el.addEventListener('change', () => {
+    updateConfig(el.id, el.value);
+  });
+});
 ```
 
 ## Common Issues and Solutions
 
-### Q1: Why not let GUI execute commands directly?
+### Q1: Why not use a framework like React?
 
-**A**: Manual paste is more reliable:
-- Users verify command content (control)
-- Ensures command goes to correct terminal (no wrong destination)
-- Users can modify before pasting (flexibility)
-- Avoids GUI terminal compatibility issues
+**A**: Frameworks add complexity:
+- Build step (webpack/vite) required
+- npm dependencies to manage
+- Framework updates to track
+- Harder for non-developers to modify
+
+Vanilla JS is sufficient for most tools and keeps things simple.
 
 ### Q2: How to ensure commands execute in the correct directory?
 
@@ -528,109 +560,121 @@ Claude Code will switch directory first, then execute operations.
 ### Q3: How to handle different OS path formats?
 
 **A**: Claude Code handles both formats correctly. Use standard format:
-```typescript
+```javascript
 const command = `cd "${targetPath}" && analyze`;
 ```
 
 ### Q4: How to debug generated commands?
 
 **A**:
-1. View generated command in GUI (editable textarea)
+1. View generated command in HTML (editable textarea)
 2. Copy to text editor for inspection
 3. Manually test in Claude Code
 4. Adjust template based on results
 
-### Q5: Which frontend frameworks are supported?
+### Q5: Can I use CSS frameworks?
 
-**A**: Any framework works:
-- **React** - Example code uses React
-- **Vue** - Similar component structure
-- **Svelte** - Simpler component model
-- **Vanilla HTML/JS** - Use vanilla JavaScript
+**A**: Yes, but keep it lightweight:
+- **Tailwind CDN** - Full featured but large
+- **Simple CSS** - Recommended for most cases
+- **Bootstrap CDN** - If you need pre-built components
 
-The key is the command generation logic; the frontend framework is just a presentation layer.
+For single-file tools, custom CSS is usually best.
 
-### Q6: Do I need backend code?
+### Q6: How to handle file uploads/selections?
 
-**A**: For most cases, no! Frontend can generate command strings directly.
+**A**: Use HTML5 File API:
+```javascript
+// File input
+<input type="file" id="fileInput" />
 
-**Backend is only needed for**:
-- Saving/loading config to disk
-- Copy to clipboard (or use navigator.clipboard)
-- File system access
+// Handle selection
+document.getElementById('fileInput').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  const reader = new FileReader();
+
+  reader.onload = (event) => {
+    const content = event.target.result;
+    // Process file content
+  };
+
+  reader.readAsText(file);
+});
+```
 
 ### Q7: How to handle parsing errors?
 
 **A**: Provide fallback and user override:
-```typescript
+```javascript
 const parsed = parseOutput(userInput);
 if (parsed) {
-  setAnalysis(parsed);
+  state.projectAnalysis = parsed;
 } else {
   // Show error and offer manual input or skip option
-  setShowParseError(true);
+  document.getElementById('parseError').style.display = 'block';
 }
 ```
 
 ## Anti-Patterns to Avoid
 
+### ❌ Don't: Over-engineer with frameworks
+
+```javascript
+// BAD - React with build step for a simple tool
+npm install react react-dom webpack babel
+// ...
+
+// BETTER - Plain HTML/JS
+function generateCommand() { return ...; }
+```
+
 ### ❌ Don't: Auto-execute commands
 
-```typescript
-// BAD - Executing commands in GUI
-const execute = async () => {
-  const result = await invoke("execute_command", { command });
-  // Loses user control and visibility
-};
+```javascript
+// BAD - Executing commands in browser
+fetch('/api/execute', { command })
+// Loses user control and visibility
+
+// BETTER - Show command for manual copy
+textarea.value = command;
+button.onclick = () => copyToClipboard();
 ```
 
-### ❌ Don't: Complex backend state management
+### ❌ Don't: External dependencies for simple tasks
 
-```rust
-// BAD - Complex state in backend
-static INIT_STATE: Mutex<Option<InitState>> = Mutex::const_new(None);
+```javascript
+// BAD - Importing date library
+import moment from 'moment';
 
-// Better: Keep state in frontend
-```
-
-### ❌ Don't: Hard-coded prompt templates in backend
-
-```rust
-// BAD - Template in Rust
-let prompt = format!("...", config);
-
-// Better: Generate in frontend where it's easier to iterate
+// BETTER - Use built-in Date
+const now = new Date().toLocaleDateString();
 ```
 
 ## Quick Reference
 
-### Frontend-First Architecture
+### File Structure
 
 ```
-┌─────────────────────────────────────────────┐
-│  Frontend (React/Vue/etc.)                  │
-│  ├─ Config collection                       │
-│  ├─ Command generation (pure functions)     │
-│  ├─ Result parsing (pure functions)         │
-│  └─ UI components                           │
-└─────────────────────────────────────────────┘
-                    │
-                    │ (optional: save config, clipboard)
-                    ▼
-┌─────────────────────────────────────────────┐
-│  Backend (Optional - Tauri/Electron)        │
-│  ├─ Save/load config                        │
-│  ├─ File system access                      │
-│  └─ Clipboard operations                    │
-└─────────────────────────────────────────────┘
+index.html (single file)
+├── <html>
+│   ├── <head>
+│   │   ├── <title>
+│   │   └── <style> (all CSS)
+│   └── <body>
+│       ├── UI elements (steps, forms, buttons)
+│       └── <script> (all JavaScript)
+│           ├── State management
+│           ├── Command generators
+│           ├── Event handlers
+│           └── Helper functions
 ```
 
 ### Component Structure
 
 ```
 Wizard (orchestrator)
-├── WelcomeStep
-├── ProjectStep (file/directory selection)
+├── WelcomeStep (intro)
+├── ProjectStep (path input)
 ├── AnalyzeStep (generate → paste → parse)
 ├── ConfigureStep (multi-option selection)
 └── GenerateStep (show final command)
@@ -639,29 +683,122 @@ Wizard (orchestrator)
 ### Data Flow
 
 ```
-User Input → Config State → Command Generator → Display → Copy
+User Input → State Object → Command Generator → Display → Copy
                                                           ↓
                                                     Claude Code
                                                           ↓
                                                     Result Output → Copy → Paste → Parse → Next Step
 ```
 
+## Example: Complete Mini Tool
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>Claude Code Command Generator</title>
+  <style>
+    body { font-family: system-ui; max-width: 600px; margin: 40px auto; padding: 20px; }
+    h1 { color: #333; }
+    .form-group { margin: 20px 0; }
+    label { display: block; margin-bottom: 8px; font-weight: bold; }
+    input, select, textarea {
+      width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;
+      font-size: 14px; box-sizing: border-box;
+    }
+    textarea { min-height: 150px; font-family: monospace; }
+    button {
+      background: #007bff; color: white; border: none; padding: 10px 20px;
+      border-radius: 4px; cursor: pointer; font-size: 14px; margin-right: 10px;
+    }
+    button:hover { background: #0056b3; }
+    .preview {
+      background: #f5f5f5; padding: 15px; border-radius: 4px; margin-top: 20px;
+      white-space: pre-wrap; font-family: monospace; font-size: 12px;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <h1>Claude Code Command Generator</h1>
+
+  <div class="form-group">
+    <label>项目路径：</label>
+    <input type="text" id="projectPath" placeholder="/path/to/project" />
+  </div>
+
+  <div class="form-group">
+    <label>操作类型：</label>
+    <select id="operationType">
+      <option value="analyze">分析项目</option>
+      <option value="init">初始化项目</option>
+      <option value="test">运行测试</option>
+    </select>
+  </div>
+
+  <button onclick="generateCommand()">生成指令</button>
+  <button onclick="copyCommand()" class="hidden" id="copyBtn">复制</button>
+
+  <div class="preview hidden" id="preview"></div>
+
+  <script>
+    function generateCommand() {
+      const path = document.getElementById('projectPath').value;
+      const type = document.getElementById('operationType').value;
+
+      let command = '';
+
+      switch(type) {
+        case 'analyze':
+          command = `cd "${path}" && 分析项目结构、主要文件和依赖关系`;
+          break;
+        case 'init':
+          command = `cd "${path}" && 按照 project-init-boilerplate skill 初始化项目`;
+          break;
+        case 'test':
+          command = `cd "${path}" && 运行所有测试并报告结果`;
+          break;
+      }
+
+      document.getElementById('preview').textContent = command;
+      document.getElementById('preview').classList.remove('hidden');
+      document.getElementById('copyBtn').classList.remove('hidden');
+    }
+
+    function copyCommand() {
+      const command = document.getElementById('preview').textContent;
+      navigator.clipboard.writeText(command).then(() => {
+        alert('已复制到剪贴板');
+      });
+    }
+  </script>
+</body>
+</html>
+```
+
 ## Resources
 
-### assets/
+### Reference Implementation
 
-**Template files:**
-- `assets/react_template/` - React + Tauri boilerplate
-- `assets/config_schema.json` - Configuration validation schema
+**Working example**:
+- `project-init-gui/standalone/index.html` - Full-featured project initialization tool
+  - Multi-step wizard
+  - Result parsing
+  - Real-time preview
+  - Local storage persistence
 
-### scripts/
+### External Resources
 
-**Example: Template generator script**
-- `scripts/generate_prompt_template.py` - Generate prompt templates from config
+- **MDN Web Docs** - https://developer.mozilla.org/ - Browser APIs reference
+- **Can I Use** - https://caniuse.com/ - Browser compatibility check
+- **Vanilla JS Patterns** - https://vanillajstoolkit.com/ - Common patterns
 
-### references/
+### Best Practices
 
-**Detailed documentation:**
-- `references/tauri_best_practices.md` - Tauri development guidelines
-- `references/prompt_patterns.md` - Prompt design patterns
-- `references/ui_components.md` - UI component recommendations
+- Keep it under 500 lines for maintainability
+- Use semantic HTML for accessibility
+- Test in multiple browsers (Chrome, Firefox, Safari, Edge)
+- Add comments for complex logic
+- Use localStorage for config persistence
+- Provide clear user feedback (toasts, status messages)

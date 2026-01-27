@@ -163,23 +163,21 @@ say "生成详细的 review 评论"
 
 ---
 
-### 场景 5：使用 GUI 初始化项目 🆕
+### 场景 5：使用可视化工具初始化项目 🆕
 
 #### 完整流程
 
 ```bash
-# 1. 启动 GUI 应用
-cd project-init-gui
-npm run tauri:dev
+# 1. 在浏览器中打开可视化工具
+open project-init-gui/standalone/index.html
 
-# 2. 在 GUI 中配置项目
-# - 选择目标项目路径
-# - 选择 MCP 配置模式（full/minimal/custom）
+# 2. 在工具中配置项目
+# - 输入目标项目路径
 # - 选择环境变量模式（template/copy/skip）
-# - 选择是否安装 Skills
+# - 选择是否初始化 Memory
 
 # 3. 查看实时生成的指令
-# GUI 会根据配置自动生成结构化指令
+# 工具会根据配置自动生成结构化指令
 
 # 4. 复制指令到 Claude Code
 # 点击"复制指令"按钮
@@ -191,29 +189,16 @@ $ claude
 # 6. Claude Code 执行并返回结果
 ```
 
-#### Master Directory Strategy
+#### 工具优势
 
-**问题**：Claude Code 需要访问 Skills、MCP 配置等资源
-
-**解决方案**：Claude Code 在母版目录（包含 Skills）运行
-
-```
-skill-manager/ (母版目录，Claude Code 在此运行)
-├── .claude/skills/ (可访问)
-└── project-init-gui/
-    └── 生成包含 cd 命令的提示词
-        → 操作目标项目 /path/to/target/project
-```
-
-#### GUI 与 CLI 对比
-
-| 特性 | GUI 模式 | CLI 模式 |
-|------|----------|----------|
+| 特性 | 可视化工具模式 | CLI 模式 |
+|------|----------------|----------|
 | 易用性 | 高（可视化） | 中（命令行） |
 | 配置复杂度 | 简单（表单） | 复杂（记忆参数） |
 | 灵活性 | 高（可编辑指令） | 高（直接输入） |
 | 速度 | 中（多步骤） | 快（一键触发） |
 | 适合用户 | 初学者 | 熟练开发者 |
+| 依赖 | 零依赖（浏览器） | 无 |
 
 ---
 
@@ -303,45 +288,39 @@ say "将学到的经验保存到知识库"
 
 ---
 
-### 模式 5：GUI 辅助模式 🆕
+### 模式 5：可视化工具辅助模式 🆕
 
-**使用 project-init-gui + claude-code-gui-generator**
+**使用 project-init-gui/standalone/index.html**
 
 ```bash
-# 启动 GUI 应用
-cd project-init-gui
-npm run tauri:dev
+# 在浏览器中打开可视化工具
+open project-init-gui/standalone/index.html
 
-# 使用初始化向导（7 个阶段）
-# 1. Detect: 状态检测
-# 2. McpConfig: MCP 配置
-# 3. Skills: Skills 安装
-# 4. EnvConfig: 环境变量配置
-# 5. Memory: 知识库初始化
-# 6. Docs: 文档生成
-# 7. Market: 技能市场集成
+# 配置选项：
+# 1. 项目路径
+# 2. 环境变量模式（auto/with/without）
+# 3. Memory 初始化选项
 
-# 复制生成的指令到 Claude Code 终端执行
+# 一键生成指令，复制到 Claude Code 执行
 ```
 
-**GUI 模式优势**：
+**可视化工具优势**：
+- ✅ 单文件、零依赖
+- ✅ 浏览器直接运行
 - ✅ 可视化配置，无需记忆参数
 - ✅ 实时预览生成的指令
-- ✅ 配置保存和加载
-- ✅ 进度跟踪和日志显示
 - ✅ 降低命令行使用门槛
 
 **核心模式：配置收集 + 指令生成 + 手动粘贴**
 
 ```
-用户配置参数 → GUI 收集 → 生成指令 → 复制粘贴到 Claude Code → 执行
+用户配置参数 → HTML 工具收集 → 生成指令 → 复制粘贴到 Claude Code → 执行
 ```
 
 **何时使用**：
 - ✅ 不熟悉命令行的用户
-- ✅ 需要多步骤配置的任务
-- ✅ 需要保存配置模板
-- ✅ 需要可视化进度跟踪
+- ✅ 需要可视化界面配置
+- ✅ 快速生成标准初始化指令
 
 ---
 
