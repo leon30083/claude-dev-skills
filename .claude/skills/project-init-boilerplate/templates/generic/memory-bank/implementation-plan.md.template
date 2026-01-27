@@ -1,0 +1,143 @@
+# {{ project_name }} - 实施计划
+
+## 当前状态
+
+**版本**: {{ version | default('0.1.0') }}
+**分支**: {{ current_branch | default('main') }}
+**状态**: {{ implementation_status | default('规划中') }}
+
+---
+
+## 实施阶段
+
+{% if phases %}
+{% for phase in phases %}
+### Phase {{ loop.index }}: {{ phase.name }}
+
+**时间**: {{ phase.duration | default('待定') }}
+**目标**: {{ phase.goal }}
+
+#### 任务列表
+{% for task in phase.tasks %}
+- [ ] {{ task.name }}
+  {% if task.description %}
+  - *{{ task.description }}*
+  {% endif %}
+  {% if task.estimated_time %}
+  - 预计时间: {{ task.estimated_time }}
+  {% endif %}
+{% endfor %}
+
+{% if phase.dependencies %}
+**依赖**:
+{% for dep in phase.dependencies %}
+- {{ dep }}
+{% endfor %}
+{% endif %}
+
+{% if phase.deliverables %}
+**交付物**:
+{% for deliverable in phase.deliverables %}
+- {{ deliverable }}
+{% endfor %}
+{% endif %}
+
+---
+
+{% endfor %}
+{% else %}
+### Phase 1: 项目初始化
+- [ ] 初始化 Git 仓库
+- [ ] 配置开发环境
+- [ ] 设置 MCP 服务器
+- [ ] 创建基础目录结构
+
+### Phase 2: 核心功能开发
+- [ ] 实现核心功能框架
+- [ ] 编写单元测试
+- [ ] 集成 CI/CD
+
+### Phase 3: 功能完善
+- [ ] 实现次要功能
+- [ ] 性能优化
+- [ ] 文档完善
+
+### Phase 4: 测试与发布
+- [ ] 集成测试
+- [ ] 用户验收测试
+- [ ] 发布准备
+{% endif %}
+
+---
+
+## 下一步行动
+
+### 即将开始的任务
+{% if next_steps %}
+{% for step in next_steps %}
+{{ loop.index }}. {{ step }}
+{% endfor %}
+{% else %}
+1. 完成 Memory Bank 初始化
+2. 验证 MCP 配置
+3. 开始 Phase 1 实施
+{% endif %}
+
+---
+
+## 技术债务追踪
+
+{% if technical_debt %}
+### 已知技术债务
+{% for debt in technical_debt %}
+- **{{ debt.title }}**
+  - 优先级: {{ debt.priority }}
+  - 预计工作量: {{ debt.effort | default('待评估') }}
+  - 描述: {{ debt.description }}
+{% endfor %}
+{% else %}
+目前无技术债务记录
+{% endif %}
+
+---
+
+## 风险管理
+
+### 已识别风险
+{% if risks %}
+{% for risk in risks %}
+- **{{ risk.title }}**
+  - 影响: {{ risk.impact | default('中') }}
+  - 概率: {{ risk.probability | default('中') }}
+  - 缓解措施: {{ risk.mitigation | default('待定') }}
+{% endfor %}
+{% else %}
+待进行风险评估
+{% endif %}
+
+---
+
+## 进度追踪
+
+### 最近完成
+{% if recent_completions %}
+{% for item in recent_completions %}
+- [x] {{ item }}
+{% endfor %}
+{% else %}
+待记录
+{% endif %}
+
+### 进行中
+{% if in_progress %}
+{% for item in in_progress %}
+- [ ] {{ item }}
+{% endfor %}
+{% else %}
+暂无进行中的任务
+{% endif %}
+
+---
+
+**最后更新**: {{ current_date }}
+**最后审查**: {{ last_reviewed | default('待审查') }}

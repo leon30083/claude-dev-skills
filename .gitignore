@@ -1,0 +1,83 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environment
+venv/
+ENV/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Claude
+.claude/plugins/cache/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Node.js
+node_modules/
+dist/
+build/
+*.log
+
+# Tauri
+project-init-gui/src-tauri/target/
+project-init-gui/node_modules/
+
+# Rust build artifacts
+*.pdb
+*.rmeta
+*.rlib
+
+# Archive files
+*.tar.gz
+*.zip
+*.rar
+
+# Claude local settings
+.claude/settings.local.json
+.claude/**/*.tar.gz
+
+# Temporary files
+nul
+*.tmp
+
+# Development notes
+开发时对话.md
+
+# Executable files
+*.exe
+*.dll
+*.so
+*.dylib

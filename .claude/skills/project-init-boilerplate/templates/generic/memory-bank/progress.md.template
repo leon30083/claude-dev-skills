@@ -1,0 +1,165 @@
+# {{ project_name }} - 进度记录
+
+## 项目概览
+
+**当前版本**: {{ version | default('0.1.0') }}
+**当前分支**: {{ current_branch | default('main') }}
+**仓库**: {{ repo_url | default('#') }}
+
+---
+
+## 里程碑进度
+
+{% if milestones %}
+{% for milestone in milestones %}
+### {{ milestone.name }}
+
+**目标日期**: {{ milestone.target_date }}
+**实际完成**: {{ milestone.actual_date | default('进行中') }}
+**状态**: {{ milestone.status | default('进行中') }}
+
+**目标**:
+{{ milestone.goal }}
+
+**进展**:
+{% for item in milestone.progress %}
+- [ ] {{ item }}
+{% endfor %}
+
+---
+
+{% endfor %}
+{% else %}
+### Milestone 1: 项目初始化
+- **目标日期**: 待定
+- **状态**: 进行中
+- **目标**: 完成项目基础架构搭建
+- **进展**:
+  - [x] 创建 Git 仓库
+  - [x] 配置 MCP 服务器
+  - [ ] 初始化 Memory Bank
+  - [ ] 设置开发规范
+
+---
+
+{% endif %}
+
+---
+
+## 最近提交
+
+```bash
+{% if recent_commits %}
+{% for commit in recent_commits %}
+{{ commit.date }} - {{ commit.hash }}
+{{ commit.message }}
+作者: {{ commit.author }}
+
+{% endfor %}
+{% else %}
+暂无提交记录
+{% endif %}
+```
+
+---
+
+## 开发日志
+
+### {{ current_date }}
+{% if today_progress %}
+{% for item in today_progress %}
+- {{ item }}
+{% endfor %}
+{% else %}
+待更新今日进度
+{% endif %}
+
+---
+
+## 版本历史
+
+{% if version_history %}
+{% for version_info in version_history %}
+### {{ version_info.version }}
+**发布日期**: {{ version_info.date }}
+**主要变更**:
+{% for change in version_info.changes %}
+- {{ change }}
+{% endfor %}
+
+{% endfor %}
+{% else %}
+### 0.1.0
+**发布日期**: {{ current_date }}
+**主要变更**:
+- 项目初始化
+- 配置 MCP 服务器
+- 创建 Memory Bank 结构
+
+---
+
+{% endif %}
+
+## 下周计划
+
+### 计划任务
+{% if next_week_plan %}
+{% for task in next_week_plan %}
+- [ ] {{ task }}
+{% endfor %}
+{% else %}
+待规划
+{% endif %}
+
+### 预期成果
+{{ expected_outcomes | default('待定义') }}
+
+---
+
+## 阻塞问题
+
+{% if blockers %}
+### 当前阻塞
+{% for blocker in blockers %}
+- **{{ blocker.title }}**
+  - 影响: {{ blocker.impact }}
+  - 解决方案: {{ blocker.solution | default('待定') }}
+  - 负责人: {{ blocker.owner | default('待分配') }}
+{% endfor %}
+{% else %}
+当前无阻塞问题
+{% endif %}
+
+---
+
+## 团队更新
+
+{% if team_updates %}
+### 团队动态
+{% for update in team_updates %}
+- **{{ update.member }}**: {{ update.update }}
+{% endfor %}
+{% else %}
+暂无团队动态
+{% endif %}
+
+---
+
+## 资源消耗
+
+| 指标 | 当前值 | 目标值 |
+|------|--------|--------|
+{% if metrics %}
+{% for metric in metrics %}
+| {{ metric.name }} | {{ metric.current }} | {{ metric.target }} |
+{% endfor %}
+{% else %}
+| 开发时间 | 待统计 | 待定义 |
+| 任务完成率 | 待统计 | 待定义 |
+| 代码覆盖率 | 待统计 | 待定义 |
+{% endif %}
+
+---
+
+**最后更新**: {{ current_date }}
+**更新频率**: 每日更新

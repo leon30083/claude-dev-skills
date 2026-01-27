@@ -1,0 +1,113 @@
+# {{ project_name }} - 初始提示词
+
+这是与 AI 结对编程开始时使用的提示词模板。
+
+---
+
+## 标准初始提示词
+
+```
+阅读 memory-bank/ 中所有文档，然后：
+
+1. 确认是否完全理解项目目标
+2. 提出需要澄清的问题
+3. 等待我确认后再开始编码
+```
+
+---
+
+## 详细版本（可选）
+
+```
+你正在参与 {{ project_name }} 项目的开发。
+
+## 项目背景
+{{ project_name }} 是一个 {{ project_type }}。
+{{ one_line_goal }}
+
+## 阅读材料
+请先阅读 memory-bank/ 目录下的所有文档：
+1. prd.md - 产品需求文档
+2. tech-stack.md - 技术栈文档
+3. implementation-plan.md - 实施计划
+4. progress.md - 进度记录
+5. architecture.md - 架构文档
+
+## 确认清单
+阅读完成后，请确认：
+- [ ] 理解项目的核心目标
+- [ ] 了解当前使用的技术栈
+- [ ] 明确下一步要实施的任务
+- [ ] 识别需要澄清的问题
+
+## 等待确认
+请提出你发现的问题，等待我回答后再开始编码。
+```
+
+---
+
+## 上下文重载提示词
+
+当会话上下文丢失或需要重新同步时使用：
+
+```
+# 上下文重载
+
+## 项目状态
+- 项目: {{ project_name }}
+- 当前版本: {{ version }}
+- 当前分支: {{ current_branch }}
+- 最近进展: {{ recent_progress | default('查看 progress.md') }}
+
+## 当前任务
+{{ current_task | default('查看 implementation-plan.md 中的下一步行动') }}
+
+## 相关文档
+- PRD: memory-bank/prd.md
+- 技术栈: memory-bank/tech-stack.md
+- 进度: memory-bank/progress.md
+
+## 请求
+请阅读上述文档，确认理解当前状态，然后等待我的进一步指示。
+```
+
+---
+
+## 快速同步提示词
+
+用于快速同步项目状态：
+
+```
+# 快速项目同步
+
+项目: {{ project_name }}
+类型: {{ project_type }}
+
+## 一句话目标
+{{ one_line_goal }}
+
+## 当前阶段
+{{ current_phase | default('查看 implementation-plan.md') }}
+
+## 技术栈
+{% for tech in tech_stack[:5] %}
+- {{ tech.name }}
+{% endfor %}
+
+## 下一步
+{{ next_step | default('待定义') }}
+
+请确认理解，等待指示。
+```
+
+---
+
+**使用场景**：
+- 新建会话时
+- 切换任务时
+- 上下文丢失时
+- 需要重新对齐时
+
+---
+
+**最后更新**: {{ current_date }}

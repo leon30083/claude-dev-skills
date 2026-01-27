@@ -1,0 +1,108 @@
+# {{ project_name }} - 产品需求文档 (PRD)
+
+## 项目概述
+
+**{{ project_name }}** 是一个 {{ project_type }}。
+
+### 一句话目标
+{{ one_line_goal }}
+
+### 项目描述
+{{ project_description }}
+
+---
+
+## 核心功能
+
+{% if features %}
+{% for feature in features %}
+### {{ loop.index }}. {{ feature.name }}
+
+**描述**: {{ feature.description }}
+
+**优先级**: {{ feature.priority | default('中') }}
+
+**状态**: {{ feature.status | default('规划中') }}
+
+{% if feature.acceptance_criteria %}
+**验收标准**:
+{% for criterion in feature.acceptance_criteria %}
+- [ ] {{ criterion }}
+{% endfor %}
+{% endif %}
+
+{% endfor %}
+{% else %}
+### 待定义
+- 请定义项目的核心功能列表
+{% endif %}
+
+---
+
+## 非目标
+
+明确项目**不做什么**：
+
+{% if non_goals %}
+{% for goal in non_goals %}
+- {{ goal }}
+{% endfor %}
+{% else %}
+- 请定义项目的非目标范围
+{% endif %}
+
+---
+
+## 用户场景
+
+### 目标用户
+{{ target_users | default('待定义') }}
+
+### 核心用例
+{% if use_cases %}
+{% for use_case in use_cases %}
+#### {{ use_case.title }}
+{{ use_case.description }}
+{% endfor %}
+{% else %}
+待定义核心用例
+{% endif %}
+
+---
+
+## 技术栈
+
+{% for tech in tech_stack %}
+- **{{ tech.category }}**: {{ tech.name }} {{ tech.version | default('') }}
+{% endfor %}
+
+---
+
+## 里程碑
+
+{% if milestones %}
+{% for milestone in milestones %}
+### {{ milestone.name }}
+- **时间**: {{ milestone.date }}
+- **目标**: {{ milestone.goal }}
+{% endfor %}
+{% else %}
+待规划里程碑
+{% endif %}
+
+---
+
+## 成功指标
+
+{% if success_metrics %}
+{% for metric in success_metrics %}
+- **{{ metric.name }}**: {{ metric.target }} (当前: {{ metric.current | default('N/A') }})
+{% endfor %}
+{% else %}
+待定义成功指标
+{% endif %}
+
+---
+
+**最后更新**: {{ current_date }}
+**版本**: {{ version | default('0.1.0') }}

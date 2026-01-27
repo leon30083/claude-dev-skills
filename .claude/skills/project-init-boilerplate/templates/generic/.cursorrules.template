@@ -1,0 +1,79 @@
+# Cursor IDE Project Coding Rules
+
+## 项目概述
+- **名称**: {{ project_name }}
+- **类型**: {{ project_type }}
+- **描述**: {{ project_description }}
+
+## 一句话目标
+{{ one_line_goal }}
+
+---
+
+## 技术栈
+{% for tech in tech_stack %}
+- **{{ tech.category }}**: {{ tech.name }} {{ tech.version | default('') }}
+{% endfor %}
+
+---
+
+## 目录结构
+```
+{{ tree_structure }}
+```
+
+---
+
+## 开发命令
+| 命令 | 说明 |
+|------|------|
+{% for script in npm_scripts %}
+| `npm run {{ script.name }}` | {{ script.description }} |
+{% endfor %}
+
+---
+
+## 代码规范
+{% for standard in code_standards %}
+### {{ standard.category }}
+{{ standard.content }}
+{% endfor %}
+
+---
+
+## 核心概念
+{% for concept in core_concepts %}
+- **{{ concept.name }}**: {{ concept.description }}
+{% endfor %}
+
+---
+
+## MCP 服务器 ({{ mcp_count }} 个)
+| # | MCP | 用途 |
+|---|-----|------|
+{% for mcp in mcp_servers %}
+| {{ loop.index }} | {{ mcp.name }} | {{ mcp.purpose }} |
+{% endfor %}
+
+---
+
+## Vibe Coding 工作流
+
+### 初始提示词
+```
+阅读 memory-bank/ 中所有文档，然后：
+1. 确认是否完全理解项目目标
+2. 提出需要澄清的问题
+3. 等待我确认后再开始编码
+```
+
+### 实施提示词
+```
+基于 memory-bank/ 和项目规范：
+1. 分析涉及的架构层次
+2. 确认修改的文件清单
+3. 等待确认后开始实施
+```
+
+---
+**最后更新**: {{ current_date }}

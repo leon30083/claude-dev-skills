@@ -1,0 +1,34 @@
+{
+  "preferences": [
+    "在项目初始化阶段就应该配置好 .gitignore，而不是事后补救"
+  ],
+  "fixes": [
+    {
+      "category": "Git 策略",
+      "problem": "大文件被意外提交到 Git 历史",
+      "root_cause": "项目初始化时没有正确配置 .gitignore，导致构建产物、依赖包等被追踪",
+      "solution": "建立项目类型的 .gitignore 模板，在初始化阶段自动应用",
+      "prevention": "使用 project-init-boilerplate skill 初始化时，自动生成针对项目类型的 .gitignore"
+    }
+  ],
+  "custom_prompts": {
+    "gitignore_generation": "生成 .gitignore 时必须包含：1) 编译产物目录 (target/, build/, dist/) 2) 依赖目录 (node_modules/, venv/) 3) 系统文件 (.DS_Store, Thumbs.db) 4) IDE 配置 (.vscode/, .idea/) 5) 环境变量 (.env, .env.local) 6) 大型二进制文件 (*.pdb, *.rlib, *.dylib)",
+    "pre_commit_check": "在提交代码前运行检查：1) git ls-files | grep -E 'node_modules/|target/|dist/' 检查是否有依赖目录 2) find . -type f -size +50M | head 检查是否有大文件 3) git diff --cached --name-only | grep -E '\\.env$|\\.key$' 检查是否有敏感文件"
+  },
+  "strategies": {
+    "project_init_git_workflow": [
+      "步骤1：检测项目类型（通过 package.json, Cargo.toml 等）",
+      "步骤2：生成对应的 .gitignore 模板",
+      "步骤3：检查已追踪文件中是否有需要排除的",
+      "步骤4：如有需要，运行 git rm --cached 移除已追踪的文件",
+      "步骤5：提交 .gitignore 更新"
+    ],
+    "large_file_prevention": [
+      "规则1：所有编译/构建目录必须被忽略（target/, build/, dist/, out/）",
+      "规则2：所有依赖包目录必须被忽略（node_modules/, vendor/, venv/）",
+      "规则3：所有调试符号文件必须被忽略（*.pdb, *.debug, *.sym）",
+      "规则4：所有压缩包必须被忽略（除非是项目源码）",
+      "规则5：推送前必须运行 git ls-files 检查是否有违规文件"
+    ]
+  }
+}

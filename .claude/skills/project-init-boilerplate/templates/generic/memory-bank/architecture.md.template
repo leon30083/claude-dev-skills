@@ -1,0 +1,296 @@
+# {{ project_name }} - 架构文档
+
+## 架构概览
+
+**架构类型**: {{ architecture_type | default待定义) }}
+**设计模式**: {{ design_patterns | default('待定义') }}
+
+---
+
+## 系统架构
+
+### 整体架构
+
+```
+{% if architecture_diagram %}
+{{ architecture_diagram }}
+{% else %}
+[待添加架构图]
+{% endif %}
+```
+
+### 架构层次
+
+{% if layers %}
+{% for layer in layers %}
+#### {{ layer.name }}
+- **职责**: {{ layer.responsibility }}
+- **主要组件**:
+{% for component in layer.components %}
+  - {{ component }}
+{% endfor %}
+
+{% endfor %}
+{% else %}
+#### 表现层 (Presentation Layer)
+- 用户界面
+- 路由管理
+- 状态管理
+
+#### 业务逻辑层 (Business Logic Layer)
+- 业务规则
+- 数据处理
+- 服务编排
+
+#### 数据访问层 (Data Access Layer)
+- 数据库操作
+- 外部服务调用
+- 缓存管理
+
+{% endif %}
+
+---
+
+## 核心组件
+
+{% if components %}
+{% for component in components %}
+### {{ component.name }}
+
+**职责**: {{ component.responsibility }}
+
+**接口**:
+{% if component.interfaces %}
+{% for interface in component.interfaces %}
+- `{{ interface.name }}({{ interface.params }})`: {{ interface.description }}
+{% endfor %}
+{% else %}
+待定义
+{% endif %}
+
+**依赖**:
+{% if component.dependencies %}
+{% for dep in component.dependencies %}
+- {{ dep }}
+{% endfor %}
+{% else %}
+无
+{% endif %}
+
+{% endfor %}
+{% else %}
+### 待定义核心组件
+请添加主要组件说明
+{% endif %}
+
+---
+
+## 数据模型
+
+### 实体关系
+
+```
+{% if data_model_diagram %}
+{{ data_model_diagram }}
+{% else %}
+[待添加数据模型图]
+{% endif %}
+```
+
+### 核心实体
+
+{% if entities %}
+{% for entity in entities %}
+#### {{ entity.name }}
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+{% for field in entity.fields %}
+| `{{ field.name }}` | {{ field.type }} | {{ field.description | default('') }} |
+{% endfor %}
+
+**关系**:
+{% if entity.relations %}
+{% for relation in entity.relations %}
+- {{ relation.type }} {{ relation.target }}
+{% endfor %}
+{% endif %}
+
+{% endfor %}
+{% else %}
+待定义数据实体
+{% endif %}
+
+---
+
+## 设计原则
+
+### 核心原则
+
+{% if principles %}
+{% for principle in principles %}
+- **{{ principle.name }}**: {{ principle.description }}
+{% endfor %}
+{% else %}
+- **单一职责原则 (SRP)**: 每个模块只负责一个功能领域
+- **开闭原则 (OCP)**: 对扩展开放，对修改关闭
+- **依赖倒置原则 (DIP)**: 依赖抽象而非具体实现
+- **接口隔离原则 (ISP)**: 使用细粒度的接口
+- **DRY 原则**: 避免代码重复
+{% endif %}
+
+---
+
+## 技术选型
+
+### 框架和库
+
+| 技术 | 版本 | 用途 | 选择理由 |
+|------|------|------|----------|
+{% if tech_choices %}
+{% for tech in tech_choices %}
+| {{ tech.name }} | {{ tech.version }} | {{ tech.purpose }} | {{ tech.reason }} |
+{% endfor %}
+{% else %}
+待定义技术选型
+{% endif %}
+
+---
+
+## 安全设计
+
+### 安全措施
+
+{% if security_measures %}
+{% for measure in security_measures %}
+- **{{ measure.name }}**: {{ measure.description }}
+{% endfor %}
+{% else %}
+- 输入验证和清理
+- 认证和授权
+- 数据加密（传输和存储）
+- SQL 注入防护
+- XSS 防护
+{% endif %}
+
+### 权限模型
+
+```
+{% if permission_model %}
+{{ permission_model }}
+{% else %}
+[待添加权限模型图]
+{% endif %}
+```
+
+---
+
+## 性能优化
+
+### 性能目标
+
+| 指标 | 目标值 | 当前值 |
+|------|--------|--------|
+{% if performance_targets %}
+{% for target in performance_targets %}
+| {{ target.metric }} | {{ target.target }} | {{ target.current | default('待测量') }} |
+{% endfor %}
+{% else %}
+| 响应时间 | < 200ms | 待测量 |
+| 吞吐量 | > 1000 req/s | 待测量 |
+| 资源占用 | < 80% | 待测量 |
+{% endif %}
+
+### 优化策略
+
+{% if optimization_strategies %}
+{% for strategy in optimization_strategies %}
+- **{{ strategy.name }}**: {{ strategy.description }}
+{% endfor %}
+{% else %}
+- 缓存策略
+- 数据库索引优化
+- 代码分割和懒加载
+- CDN 使用
+{% endif %}
+
+---
+
+## 扩展性设计
+
+### 扩展点
+
+{% if extension_points %}
+{% for point in extension_points %}
+- **{{ point.name }}**: {{ point.description }}
+{% endfor %}
+{% else %}
+- 插件系统
+- 事件驱动架构
+- 微服务化准备
+{% endif %}
+
+---
+
+## 自定义架构规则
+
+{% if has_custom_architecture %}
+项目使用自定义架构规则，位于 `.claude/rules/` 目录。
+
+请参考该目录中的具体规则文档。
+{% else %}
+项目使用标准架构模式，暂无自定义规则。
+{% endif %}
+
+---
+
+## 部署架构
+
+### 部署图
+
+```
+{% if deployment_diagram %}
+{{ deployment_diagram }}
+{% else %}
+[待添加部署架构图]
+{% endif %}
+```
+
+### 环境配置
+
+{% if environments %}
+{% for env in environments %}
+#### {{ env.name }}
+- **用途**: {{ env.purpose }}
+- **配置**: {{ env.config }}
+- **URL**: {{ env.url | default('N/A') }}
+
+{% endfor %}
+{% else %}
+待定义环境配置
+{% endif %}
+
+---
+
+## 监控和日志
+
+### 监控指标
+
+{% if monitoring_metrics %}
+{% for metric in monitoring_metrics %}
+- **{{ metric.name }}**: {{ metric.description }}
+{% endfor %}
+{% else %}
+待定义监控指标
+{% endif %}
+
+### 日志策略
+
+- **日志级别**: {{ log_level | default('INFO') }}
+- **日志存储**: {{ log_storage | default('待定义') }}
+- **日志分析**: {{ log_analysis | default('待定义') }}
+
+---
+
+**最后更新**: {{ current_date }}
+**版本**: {{ version | default('0.1.0') }}
