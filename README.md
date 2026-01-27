@@ -2,7 +2,7 @@
 
 > 🚀 AI 辅助开发 Skills 套装 - 一键初始化生产级项目
 
-[![Version](https://img.shields.io/badge/version-0.3.0-blue.svg)](https://github.com/leon30083/project-init)
+[![Version](https://img.shields.io/badge/version-0.4.0-blue.svg)](https://github.com/leon30083/project-init)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
 
 ## 简介
@@ -16,8 +16,11 @@
 - 🧠 **Vibe Coding 方法论** - 规划驱动的 AI 结对编程
 - 🌐 **技能市场集成** - 接入 12,000+ 社区技能库（v2.5 新增）
 - 🌐 **可视化工具** - Standalone HTML 配置工具（v0.3.0 新增）
+- 🚀 **everything-claude-code 集成** - 12 agents + 16 commands + 8 rules（v0.4.0 新增）
 
-## 包含的 Skills（8 个）
+## 包含的 Skills（25 个）
+
+### 原有 Skills（10 个）
 
 | Skill | 描述 | 核心功能 |
 |-------|------|----------|
@@ -29,6 +32,139 @@
 | **glm-mcp-helper** | GLM MCP 配置助手 | 网络搜索、网页提取、视觉理解 |
 | **github-to-skills** | GitHub 仓库转换工厂 | 将 GitHub 项目自动化转换为 Skill |
 | **claude-code-gui-generator** | Standalone HTML 工具生成器 | 创建单文件、零依赖的浏览器工具 |
+| **web-design-guidelines** | Web 设计规范指南 | UI/UX 审查和最佳实践 |
+| **skills-market-helper** | 技能市场助手 | 技能搜索、推荐和安装 |
+
+### Everything 新增 Skills（15 个）
+
+| Skill | 描述 | 核心功能 |
+|-------|------|----------|
+| **coding-standards** | 通用编码标准 | TypeScript、JavaScript、React 最佳实践 |
+| **backend-patterns** | 后端架构模式 | Express、Next.js API、数据库优化 |
+| **frontend-patterns** | 前端开发模式 | React、Next.js、状态管理、性能优化 |
+| **tdd-workflow** | TDD 工作流 | 测试驱动开发流程和最佳实践 |
+| **security-review** | 安全审查 | OWASP Top 10、认证、授权、数据保护 |
+| **continuous-learning** | 持续学习系统 | 从会话中提取和保存模式 |
+| **continuous-learning-v2** | 持续学习 v2 | 本能驱动的学习系统 |
+| **iterative-retrieval** | 迭代检索 | 进步式上下文检索模式 |
+| **strategic-compact** | 战略压缩 | 智能上下文压缩建议 |
+| **eval-harness** | 评估框架 | 形式化会话评估和 EDD 原则 |
+| **verification-loop** | 验证循环 | 持续验证和测试循环 |
+| **golang-patterns** | Go 语言模式 | 惯用 Go 编程和最佳实践 |
+| **golang-testing** | Go 测试模式 | 表驱动测试、子测试、基准测试 |
+| **postgres-patterns** | PostgreSQL 模式 | 查询优化、架构设计、安全实践 |
+| **clickhouse-io** | ClickHouse 数据分析 | 高性能分析工作流和查询优化 |
+
+## 🚀 everything-claude-code 集成（v0.4.0 新增）
+
+项目现已完整集成 [everything-claude-code](https://github.com/affaan-m/everything-claude-code)，
+提供经过 Anthropic 黑客松验证的 Claude Code 配置集合。
+
+### 新增组件
+
+#### Agents（12 个专业子代理）
+
+| Agent | 功能 | 使用场景 |
+|-------|------|----------|
+| **planner** | 功能实现规划 | 需求澄清、实施计划 |
+| **architect** | 系统架构设计 | 技术选型、系统设计 |
+| **code-reviewer** | 代码审查 | PR 审查、质量检查 |
+| **tdd-guide** | TDD 开发指导 | 测试驱动开发 |
+| **security-reviewer** | 安全漏洞分析 | 安全审计、漏洞扫描 |
+| **build-error-resolver** | 构建错误排查 | 构建失败修复 |
+| **database-reviewer** | 数据库审查 | SQL 优化、架构审查 |
+| **refactor-cleaner** | 代码重构清理 | 死代码清理、重构 |
+| **doc-updater** | 文档更新 | 文档同步更新 |
+| **e2e-runner** | E2E 测试运行 | 端到端测试 |
+| **go-build-resolver** | Go 构建解析 | Go 构建错误修复 |
+| **go-reviewer** | Go 代码审查 | Go 惯用法检查 |
+
+#### Commands（16 个斜杠命令）
+
+| Command | 功能 | 使用方式 |
+|---------|------|----------|
+| **/plan** | 启动功能规划 | `/plan 添加用户登录功能` |
+| **/tdd** | TDD 开发流程 | `/tdd 实现用户注册` |
+| **/code-review** | 代码审查 | `/code-review 审查最近的 PR` |
+| **/build-fix** | 修复构建错误 | `/build-fix` |
+| **/refactor-clean** | 重构清理代码 | `/refactor-clean` |
+| **/learn** | 提取模式 | `/learn` |
+| **/checkpoint** | 保存验证状态 | `/checkpoint` |
+| **/verify** | 运行验证循环 | `/verify` |
+| **/eval** | 评估会话 | `/eval` |
+| **/orchestrate** | 编排多个代理 | `/orchestrate` |
+| **/e2e** | 生成 E2E 测试 | `/e2e` |
+| **/go-build** | Go 构建 | `/go-build` |
+| **/go-review** | Go 审查 | `/go-review` |
+| **/go-test** | Go 测试 | `/go-test` |
+| **/setup-pm** | 配置包管理器 | `/setup-pm` |
+| **/test-coverage** | 测试覆盖率 | `/test-coverage` |
+
+#### Rules（8 条开发规则）
+
+- **security** - 安全规则
+- **coding-style** - 代码风格
+- **testing** - 测试规则
+- **git-workflow** - Git 工作流
+- **agents** - 代理使用规则
+- **performance** - 性能规则
+- **hooks** - Hook 规则
+- **patterns** - 设计模式
+
+#### Hooks 自动化系统
+
+完整的 hooks 自动化，包括：
+- **PreToolUse** - 工具使用前检查（文档限制、格式化、TypeScript 检查）
+- **SessionStart** - 会话开始（加载上下文、检测包管理器）
+- **SessionEnd** - 会话结束（持久化状态、评估会话）
+- **PreCompact** - 压缩前保存状态
+- **PostToolUse** - 工具使用后处理（PR 日志、异步分析）
+
+#### Contexts（3 个动态上下文）
+
+- **dev** - 开发模式
+- **review** - 审查模式
+- **research** - 研究模式
+
+### 使用方法
+
+#### 使用 Agents
+```bash
+# 使用规划 agent
+/plan 我想添加一个用户认证功能
+
+# 使用代码审查 agent
+/code-review 审查最近的 PR
+
+# 编排多个 agents
+/orchestrate 规划 + 实现 + 测试
+```
+
+#### 使用 Commands
+```bash
+# 启动 TDD 工作流
+/tdd 实现用户登录功能
+
+# 运行验证循环
+/verify
+
+# 提取学习到的模式
+/learn
+```
+
+### 开发方法论选择
+
+根据项目类型智能推荐：
+
+| 项目类型 | 推荐方法论 | 原因 |
+|---------|-----------|------|
+| **API/后端** | TDD 优先 | 接口明确，测试先行 |
+| **UI/前端** | Vibe Coding 优先 | 视觉迭代，快速反馈 |
+| **全栈** | 两者结合 | 兼顾前后端特点 |
+
+详见 [docs/TDD_VIBE_CODING.md](docs/TDD_VIBE_CODING.md)
+
+
 
 ## 快速开始
 
@@ -549,11 +685,64 @@ MIT License - 详见 [LICENSE](./LICENSE)
 基于 [Penguin-Magic](https://github.com/leon30083/Penguin-Magic) 项目的实战经验提炼而成。
 
 ---
-**版本**: 0.3.0
+**版本**: 0.4.0
 **最后更新**: 2026-01-27
 **仓库**: https://github.com/leon30083/project-init
 
 ## 更新日志
+
+### v0.4.0 (2026-01-27) - everything-claude-code 集成 🚀
+
+#### 重大变更
+- ✅ **完整集成 everything-claude-code**
+  - 12 个专业子代理（agents/）
+  - 16 个斜杠命令（commands/）
+  - 8 条开发规则（rules/）
+  - 完整的 Hooks 自动化系统
+  - 3 个动态上下文（contexts/）
+
+#### 新增 Skills（15 个）
+- coding-standards, backend-patterns, frontend-patterns
+- tdd-workflow, security-review
+- continuous-learning, continuous-learning-v2
+- iterative-retrieval, strategic-compact
+- eval-harness, verification-loop
+- golang-patterns, golang-testing
+- postgres-patterns, clickhouse-io
+
+#### 新增 MCP 服务器（10 个）
+- firecrawl（网页爬取）
+- supabase（数据库）
+- vercel（部署）
+- railway（部署）
+- cloudflare suite（5 个 Cloudflare MCP）
+- filesystem（文件系统）
+
+#### GitHub MCP 变更
+- 🔄 **BREAKING**: 从 Docker 版本切换到 npx 版本
+  - 更轻量，不需要 Docker
+  - 与 everything 生态保持一致
+
+#### Standalone HTML 工具更新
+- ✅ 添加 Agents 选择界面（12 个复选框）
+- ✅ 添加 Commands 选择界面（16 个复选框）
+- ✅ 添加开发方法论选择（TDD / Vibe Coding / 两者）
+- ✅ 添加 Hooks 开关配置
+- ✅ 改进命令生成逻辑
+
+#### 文档更新
+- 📝 新增 docs/EVERYTHING_GUIDE.md
+- 📝 新增 docs/TDD_VIBE_CODING.md
+- 📝 新增 docs/AGENTS_COMMANDS.md
+- 📝 新增 docs/HOOKS_GUIDE.md
+
+#### 安装脚本
+- 📜 scripts/install-everything.sh - 一键集成安装
+- 📜 scripts/merge-mcp-config.sh - MCP 配置合并
+- 📜 scripts/setup-hooks.sh - Hooks 配置
+- 📜 scripts/validate-integration.sh - 集成验证
+
+---
 
 ### v0.3.0 (2026-01-27) - Standalone HTML 版本 🌐
 

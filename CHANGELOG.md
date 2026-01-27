@@ -5,6 +5,132 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-01-27
+
+### Added
+- **Complete everything-claude-code integration**
+  - 12 professional sub-agents (agents/)
+    - planner, architect, code-reviewer, tdd-guide, security-reviewer
+    - build-error-resolver, database-reviewer, refactor-cleaner
+    - doc-updater, e2e-runner, go-build-resolver, go-reviewer
+  - 16 slash commands (commands/)
+    - plan, tdd, code-review, build-fix, refactor-clean, learn
+    - checkpoint, verify, eval, orchestrate, setup-pm, test-coverage
+    - update-codemaps, update-docs, go-build, go-review, go-test, e2e
+  - 8 development rules (rules/)
+    - security, coding-style, testing, git-workflow, agents, performance, hooks, patterns
+  - Complete hooks automation system
+    - PreToolUse: Document restrictions, formatting, TypeScript checks
+    - SessionStart: Context loading, package manager detection
+    - SessionEnd: State persistence, session evaluation
+    - PreCompact: State preservation before compaction
+    - PostToolUse: PR logging, async analysis
+  - 3 dynamic contexts (contexts/)
+    - dev mode, review mode, research mode
+- **15 new Skills from everything**
+  - coding-standards: Universal coding standards (TS, JS, React)
+  - backend-patterns: Backend architecture patterns
+  - frontend-patterns: Frontend development patterns
+  - tdd-workflow: Test-driven development workflow
+  - security-review: Security review (OWASP Top 10)
+  - continuous-learning: Session-based pattern extraction
+  - continuous-learning-v2: Instinct-driven learning system
+  - iterative-retrieval: Progressive context retrieval
+  - strategic-compact: Smart context compaction
+  - eval-harness: Formal session evaluation
+  - verification-loop: Continuous verification loop
+  - golang-patterns: Idiomatic Go programming
+  - golang-testing: Table-driven testing, benchmarks
+  - postgres-patterns: Query optimization, architecture
+  - clickhouse-io: High-performance analytics
+- **10 new MCP servers**
+  - firecrawl: Web scraping and crawling
+  - supabase: Database operations
+  - vercel: Deployments and projects
+  - railway: Railway deployments
+  - cloudflare-docs: Documentation search
+  - cloudflare-workers-builds: Workers builds
+  - cloudflare-workers-bindings: Workers bindings
+  - cloudflare-observability: Observability/logs
+  - clickhouse: Analytics queries
+  - filesystem: Filesystem operations
+- **Standalone HTML tool updates**
+  - Agent selection interface (12 checkboxes)
+  - Command selection interface (16 checkboxes)
+  - Development methodology selection (TDD / Vibe Coding / Both)
+  - Hooks toggle configuration
+  - Improved command generation logic
+- **New documentation**
+  - docs/EVERYTHING_GUIDE.md: Complete everything guide
+  - docs/TDD_VIBE_CODING.md: Methodology comparison
+  - docs/AGENTS_COMMANDS.md: Agents and commands reference
+  - docs/HOOKS_GUIDE.md: Hooks configuration guide
+- **Installation scripts**
+  - scripts/install-everything.sh: One-click integration
+  - scripts/merge-mcp-config.sh: MCP config merge
+  - scripts/setup-hooks.sh: Hooks setup
+  - scripts/validate-integration.sh: Integration validation
+
+### Changed
+- **BREAKING**: GitHub MCP server from Docker to npx
+  - Old: `ghcr.io/github/github-mcp-server` (Docker)
+  - New: `@modelcontextprotocol/server-github` (npx)
+  - Lighter weight, no Docker required
+  - Consistent with everything ecosystem
+- Updated standalone HTML tool to v0.4.0
+- MCP config merged from 10 to 20 servers
+- Skills count from 10 to 25
+- Updated hooks.json to allow documentation in whitelisted paths
+  - Added: docs/, memory-bank/, main docs (README.md, CLAUDE.md, etc.)
+- Updated .claude/settings.local.json with hooks permissions
+  - Added: Hooks.read, Hooks.write, Hooks.run
+
+### Fixed
+- Resolved documentation generation conflict with hooks
+  - Modified PreToolUse hook to use whitelist mode
+  - Allowed paths: docs/, memory-bank/, main documentation files
+- Unified MCP configuration file format
+- Improved cross-platform compatibility (removed tmux dependency)
+
+### Migration Guide
+
+From v0.3.0 to v0.4.0:
+
+1. **Backup existing configuration**:
+   ```bash
+   cp .claude/mcp_config.json .claude/mcp_config.json.backup
+   ```
+
+2. **Run integration installation**:
+   ```bash
+   bash scripts/install-everything.sh
+   ```
+
+3. **Validate installation**:
+   ```bash
+   bash scripts/validate-integration.sh
+   ```
+
+4. **Update .env file** (if needed):
+   ```bash
+   # Add new API keys
+   FIRECRAWL_API_KEY=your_key_here
+   SUPABASE_PROJECT_REF=your_project_ref
+   VERCEL_TOKEN=your_vercel_token
+   RAILWAY_TOKEN=your_railway_token
+   ```
+
+5. **Test new features**:
+   ```bash
+   # Test agents
+   /plan Test planning functionality
+
+   # Test commands
+   /tdd Test TDD workflow
+   ```
+
+---
+
 ## [0.3.0] - 2026-01-27
 
 ### Changed

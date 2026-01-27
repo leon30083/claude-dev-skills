@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>项目初始化指令生成器</title>
+    <title>项目初始化指令生成器 - v0.4.0</title>
     <style>
         * {
             margin: 0;
@@ -25,7 +25,7 @@
             background: white;
             border-radius: 16px;
             box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            max-width: 600px;
+            max-width: 700px;
             width: 100%;
         }
 
@@ -46,12 +46,22 @@
             color: #6b7280;
         }
 
+        .badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin-left: 8px;
+        }
+
         .content {
             padding: 32px;
         }
 
         .form-group {
-            margin-bottom: 24px;
+            margin-bottom: 20px;
         }
 
         .form-group label {
@@ -62,41 +72,73 @@
             margin-bottom: 8px;
         }
 
-        .input-field {
+        .input-field,
+        .select-field {
             width: 100%;
             padding: 10px 12px;
             border: 1px solid #d1d5db;
             border-radius: 6px;
             font-size: 14px;
             transition: border-color 0.2s, box-shadow 0.2s;
+            background: white;
         }
 
-        .input-field:focus {
+        .input-field:focus,
+        .select-field:focus {
             outline: none;
             border-color: #667eea;
             box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
         }
 
-        select-field {
-            flex: 1;
-            padding: 10px 12px;
-            border: 1px solid #d1d5db;
-            border-radius: 6px;
-            font-size: 14px;
-            background: white;
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .checkbox-item input[type="checkbox"],
+        .checkbox-item input[type="radio"] {
+            width: 16px;
+            height: 16px;
             cursor: pointer;
         }
 
-        select-field:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        .checkbox-item label {
+            font-size: 13px;
+            color: #4b5563;
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .field-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .field-row .form-group {
+            flex: 1;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #6b7280;
+            margin: 16px 0 8px 0;
+            padding-bottom: 4px;
+            border-bottom: 1px solid #e5e7eb;
         }
 
         .actions {
             display: flex;
             gap: 12px;
-            margin-top: 32px;
+            margin-top: 24px;
         }
 
         .button {
@@ -131,8 +173,8 @@
         }
 
         .result-section {
-            margin-top: 32px;
-            padding-top: 32px;
+            margin-top: 24px;
+            padding-top: 24px;
             border-top: 1px solid #e5e7eb;
             display: none;
         }
@@ -194,7 +236,30 @@
             text-decoration: underline;
         }
 
-        /* 暗色模式支持 */
+        .toggle-section {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .toggle-section::after {
+            content: ' ▼';
+            font-size: 10px;
+        }
+
+        .toggle-section.collapsed::after {
+            content: ' ▶';
+        }
+
+        .collapsible {
+            max-height: 500px;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .collapsible.collapsed {
+            max-height: 0;
+        }
+
         @media (prefers-color-scheme: dark) {
             body {
                 background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
@@ -218,10 +283,14 @@
             }
 
             .input-field,
-            select-field {
+            .select-field {
                 background: #374151;
                 color: #f9fafb;
                 border-color: #4b5563;
+            }
+
+            .checkbox-item label {
+                color: #d1d5db;
             }
 
             .result-box {
@@ -242,189 +311,181 @@
 </head>
 <body>
     <div class="container">
-        <!-- Header -->
         <div class="header">
-            <h1>项目初始化指令生成器</h1>
-            <p>为 project-init-boilerplate v2.6 生成结构化的标准指令</p>
+            <h1>项目初始化指令生成器 <span class="badge">v0.4.0</span></h1>
+            <p>集成 everything-claude-code 的完整 Claude Code 配置解决方案</p>
         </div>
 
-        <!-- Content -->
         <div class="content">
-            <!-- 项目路径 -->
+            <!-- 基础配置 -->
             <div class="form-group">
                 <label for="projectPath">项目路径 *</label>
-                <input
-                    type="text"
-                    id="projectPath"
-                    class="input-field"
-                    placeholder="例如: D:\user\github\my-project"
-                    required
-                    style="width: 100%;"
-                >
-                <p style="font-size: 12px; color: #6b7280; margin-top: 6px;">
-                    💡 提示：复制路径后粘贴到输入框（Ctrl+V）
-                </p>
+                <input type="text" id="projectPath" class="input-field" placeholder="例如: D:\user\github\my-project" required>
             </div>
 
-            <!-- 环境变量配置 -->
+            <div class="field-row">
+                <div class="form-group">
+                    <label for="envMode">环境变量配置</label>
+                    <select id="envMode" class="select-field">
+                        <option value="auto">自动（检测并询问）</option>
+                        <option value="with">强制复制</option>
+                        <option value="without">仅模板</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="initMemory">Memory 知识库</label>
+                    <select id="initMemory" class="select-field">
+                        <option value="true">初始化知识库</option>
+                        <option value="false">跳过</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 开发方法论 -->
+            <div class="section-title">开发方法论</div>
             <div class="form-group">
-                <label for="envMode">环境变量配置</label>
-                <select id="envMode" class="select-field">
-                    <option value="auto">自动（检测源 .env 并询问）</option>
-                    <option value="with">强制复制（从源复制环境变量）</option>
-                    <option value="without">仅模板（只创建 .env.example）</option>
-                </select>
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="radio" id="methodVibe" name="methodology" value="vibe" checked>
+                        <label for="methodVibe">Vibe Coding (AI 结对编程)</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="radio" id="methodTdd" name="methodology" value="tdd">
+                        <label for="methodTdd">TDD (测试驱动开发)</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="radio" id="methodBoth" name="methodology" value="both">
+                        <label for="methodBoth">两者结合</label>
+                    </div>
+                </div>
             </div>
 
-            <!-- Memory 知识库 -->
-            <div class="form-group">
-                <label for="initMemory">Memory 知识库初始化</label>
-                <select id="initMemory" class="select-field">
-                    <option value="true">是（初始化知识库）</option>
-                    <option value="false">否（跳过知识库初始化）</option>
-                </select>
+            <!-- Everything 组件 -->
+            <div class="section-title toggle-section" onclick="toggleSection('everythingOptions')">Everything 组件 <small>(点击展开/收起)</small></div>
+            <div id="everythingOptions" class="collapsible collapsed">
+                <div class="form-group">
+                    <label>Agents (子代理)</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item"><input type="checkbox" name="agents" value="planner" checked><label>规划专家</label></div>
+                        <div class="checkbox-item"><input type="checkbox" name="agents" value="architect" checked><label>架构设计</label></div>
+                        <div class="checkbox-item"><input type="checkbox" name="agents" value="code-reviewer" checked><label>代码审查</label></div>
+                        <div class="checkbox-item"><input type="checkbox" name="agents" value="tdd-guide"><label>TDD 指导</label></div>
+                        <div class="checkbox-item"><input type="checkbox" name="agents" value="security-reviewer"><label>安全审查</label></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Commands (斜杠命令)</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item"><input type="checkbox" name="commands" value="plan" checked><label>/plan 规划</label></div>
+                        <div class="checkbox-item"><input type="checkbox" name="commands" value="tdd" checked><label>/tdd TDD</label></div>
+                        <div class="checkbox-item"><input type="checkbox" name="commands" value="code-review" checked><label>/code-review</label></div>
+                        <div class="checkbox-item"><input type="checkbox" name="commands" value="verify"><label>/verify 验证</label></div>
+                        <div class="checkbox-item"><input type="checkbox" name="commands" value="learn"><label>/learn 学习</label></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Hooks 自动化</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item"><input type="checkbox" id="enableHooks" checked><label for="enableHooks">启用 Hooks</label></div>
+                        <div class="checkbox-item"><input type="checkbox" id="enableSessionPersistence"><label for="enableSessionPersistence">会话持久化</label></div>
+                        <div class="checkbox-item"><input type="checkbox" id="enableStrategicCompact"><label for="enableStrategicCompact">智能压缩</label></div>
+                    </div>
+                </div>
             </div>
 
-            <!-- 操作按钮 -->
             <div class="actions">
-                <button type="button" class="button button-secondary" onclick="resetForm()">
-                    重置
-                </button>
-                <button type="button" class="button button-primary" onclick="generateCommand()">
-                    生成指令
-                </button>
+                <button type="button" class="button button-secondary" onclick="resetForm()">重置</button>
+                <button type="button" class="button button-primary" onclick="generateCommand()">生成指令</button>
             </div>
 
-            <!-- 结果展示 -->
             <div id="resultSection" class="result-section">
                 <div class="result-title">✅ 已生成指令</div>
                 <div class="result-box">
                     <div id="resultContent" class="result-content"></div>
                 </div>
-                <p class="copy-hint">💡 提示：点击下方的"复制指令"按钮，然后粘贴到 Claude Code 执行</p>
+                <p class="copy-hint">💡 点击"复制指令"按钮，然后粘贴到 Claude Code 执行</p>
                 <div class="actions">
-                    <button type="button" class="button button-secondary" onclick="editCommand()">
-                        编辑指令
-                    </button>
-                    <button type="button" class="button button-primary" onclick="copyCommand()">
-                        📋 复制指令
-                    </button>
+                    <button type="button" class="button button-secondary" onclick="editCommand()">编辑指令</button>
+                    <button type="button" class="button button-primary" onclick="copyCommand()">📋 复制指令</button>
                 </div>
             </div>
         </div>
 
-        <!-- Footer -->
         <div class="footer">
-            基于 project-init-boilerplate v2.6 |
+            project-init v0.4.0 | everything-claude-code 集成版 |
             <a href="https://docs.anthropic.com/claude-code" target="_blank">Claude Code 文档</a>
         </div>
     </div>
 
     <script>
-        // 全局变量
         let generatedCommand = '';
 
-        // 生成指令
+        function toggleSection(id) {
+            const section = document.getElementById(id);
+            section.classList.toggle('collapsed');
+            event.target.classList.toggle('collapsed');
+        }
+
         function generateCommand() {
             const projectPath = document.getElementById('projectPath').value.trim();
             const envMode = document.getElementById('envMode').value;
             const initMemory = document.getElementById('initMemory').value;
+            const methodology = document.querySelector('input[name="methodology"]:checked').value;
 
-            // 验证必填项
+            const selectedAgents = Array.from(document.querySelectorAll('input[name="agents"]:checked')).map(cb => cb.value);
+            const selectedCommands = Array.from(document.querySelectorAll('input[name="commands"]:checked')).map(cb => cb.value);
+            const enableHooks = document.getElementById('enableHooks').checked;
+
             if (!projectPath) {
-                alert('请输入或选择项目路径');
+                alert('请输入项目路径');
                 return;
             }
 
-            // 生成指令
-            generatedCommand = `请严格按照 project-init-boilerplate v2.6 skill 的要求执行完整的项目初始化流程。
+            let command = `请使用 project-init-boilerplate v0.4.0 (集成 everything-claude-code) 执行完整的项目初始化。
 
 cd "${projectPath}"
 
-## 初始化阶段
+## 初始化流程
 
-请按以下顺序执行完整的初始化流程：
+### 基础配置
+- 环境变量模式: ${envMode === 'auto' ? '自动检测' : envMode === 'with' ? '强制复制' : '仅模板'}
+- Memory 知识库: ${initMemory === 'true' ? '初始化' : '跳过'}
+- 开发方法论: ${methodology === 'vibe' ? 'Vibe Coding (AI 结对编程)' : methodology === 'tdd' ? 'TDD (测试驱动开发)' : '两者结合'}
 
-### Phase 1: 状态检测
-- 检查已安装的 MCP 状态
-- 读取现有 mcp_config.json 配置
-- 对比状态与配置差异
+### Everything 组件${enableHooks ? '（已启用 Hooks 自动化）' : ''}`;
 
-### Phase 2: 配置同步
-- 创建或更新 .claude/mcp_config.json 文件
-- 配置 MCP 服务器连接
+            if (selectedAgents.length > 0) {
+                command += `\n\n#### 启用的 Agents (${selectedAgents.length})
+${selectedAgents.map(a => `- ${a}`).join('\n')}`;
+            }
 
-### Phase 2.5: Skills 安装
-- 安装 7 个核心 Skills：
-  * project-init-boilerplate (项目初始化)
-  * vibe-coding-cn (AI 结对编程方法论)
-  * skill-creator (Skill 创建工具)
-  * skill-manager (Skills 生命周期管理)
-  * skill-evolution-manager (Skills 进化追踪)
-  * glm-mcp-helper (GLM MCP 配置)
-  * github-to-skills (GitHub 仓库转 Skill)
+            if (selectedCommands.length > 0) {
+                command += `\n\n#### 启用的 Commands (${selectedCommands.length})
+${selectedCommands.map(c => `- /${c}`).join('\n')}`;
+            }
 
-### Phase 3: 知识库初始化
-- 检测项目类型
-- 创建 memory-bank/ 目录结构
-- 生成 5 个核心文档：
-  * prd.md (产品需求文档)
-  * tech-stack.md (技术栈文档)
-  * implementation-plan.md (实施计划)
-  * progress.md (进度记录)
-  * architecture.md (架构文档)
-- 生成 3 个提示词模板
+            command += `
 
-### Phase 4: 开发规范生成
-- 更新或创建 CLAUDE.md (Claude Code 开发规范)
-  * 项目概述和目标
-  * 技术栈和目录结构
-  * 开发规范和 NPM scripts
-  * MCP 服务器清单
-  * Vibe Coding 工作流
-  * 已安装 Skills 清单
+### 执行步骤
 
-### Phase 5: 文档生成
-- 使用 vibe-coding-cn 方法论动态生成项目文档
-- 生成 docs/ 目录和 5 个核心文档：
-  * docs/MCP_USAGE_GUIDE.md
-  * docs/MCP_BEST_PRACTICES.md
-  * docs/AUTO_DEV_WORKFLOW.md
-  * docs/SKILLS_USAGE_GUIDE.md
-  * docs/TROUBLESHOOTING.md
-
-### Phase 6: 验证检查
-- MCP 状态与配置一致性检查
-- 文档与实际状态匹配检查
-- Skills 安装验证
-- memory-bank/ 创建检查
-- CLAUDE.md 更新检查
-- docs/ 目录生成检查
-- 环境变量配置检查
-- 所有 MCP 连接检查
-
-### Phase 7: 智能技能推荐
-- 使用 skills-market-helper skill 推荐适合该项目的技能
-- 询问用户是否需要安装推荐的社区技能
-
-## 配置参数
-
-- **环境变量配置模式**: ${envMode === 'auto' ? '自动（检测源 .env 并询问是否复制）' : envMode === 'with' ? '强制复制（从源复制环境变量）' : '仅模板（只创建 .env.example）'}
-- **Memory 知识库初始化**: ${initMemory === 'true' ? '是（初始化 Memory MCP 知识库）' : '否（跳过知识库初始化）'}
+1. **基础初始化**：配置 MCP、安装 Skills
+2. **Everything 集成**：复制 agents/、commands/、rules/、hooks/、contexts/
+3. **知识库初始化**${initMemory === 'true' ? '：创建 Memory MCP 实体和关系' : '：跳过'}
+4. **文档生成**：CLAUDE.md、docs/ 目录
+5. **验证检查**：所有组件正常运行
 
 ---
 
-请确保所有阶段都已完成，并在遇到问题时参考 project-init-boilerplate skill 的详细说明。`;
+请确保所有步骤完成，并在遇到问题时参考相关文档。`;
 
-            // 显示结果
+            generatedCommand = command;
             document.getElementById('resultContent').textContent = generatedCommand;
             document.getElementById('resultSection').classList.add('show');
-
-            // 滚动到结果
             document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
         }
 
-        // 编辑指令
         function editCommand() {
             const currentContent = document.getElementById('resultContent').textContent;
             const edited = prompt('编辑指令：', currentContent);
@@ -434,39 +495,36 @@ cd "${projectPath}"
             }
         }
 
-        // 复制指令
         async function copyCommand() {
             try {
                 await navigator.clipboard.writeText(generatedCommand);
-                alert('✅ 指令已复制到剪贴板！\n\n现在请粘贴到 Claude Code 执行。');
+                alert('✅ 指令已复制！\n\n现在请粘贴到 Claude Code 执行。');
             } catch (err) {
-                // 降级方案：选择文本
                 const resultContent = document.getElementById('resultContent');
-                resultContent.select();
+                const range = document.createRange();
+                range.selectNode(resultContent);
+                window.getSelection().removeAllRanges();
+                window.getSelection().addRange(range);
                 try {
                     document.execCommand('copy');
-                    alert('✅ 指令已复制！\n\n现在请粘贴到 Claude Code 执行。');
+                    alert('✅ 指令已复制！');
                 } catch (e) {
                     alert('复制失败，请手动选择指令内容复制。');
                 }
+                window.getSelection().removeAllRanges();
             }
         }
 
-        // 重置表单
         function resetForm() {
             document.getElementById('projectPath').value = '';
             document.getElementById('envMode').value = 'auto';
             document.getElementById('initMemory').value = 'true';
             document.getElementById('resultSection').classList.remove('show');
-            document.getElementById('folderInput').value = '';
             generatedCommand = '';
         }
 
-        // 回车快捷键
         document.getElementById('projectPath').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                generateCommand();
-            }
+            if (e.key === 'Enter') generateCommand();
         });
     </script>
 </body>
